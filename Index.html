@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campazas · Fotografías antiguas</title>
+<meta name="description" content="Archivo colaborativo de fotografías antiguas de Campazas. ¿Reconoces a alguien? Ayúdanos a documentarlas.">
+<meta property="og:title" content="Campazas · Fotografías antiguas">
+<meta property="og:description" content="Archivo colaborativo de fotografías antiguas de Campazas. ¿Reconoces a alguien?">
+<meta property="og:type" content="website">
+<style>
+  :root { --bg:#f6f3ee; --ink:#2b2620; --muted:#7a7066; --card:#fff; --accent:#8a5a2b; --line:#e4dccf; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Georgia, 'Times New Roman', serif; background:var(--bg); color:var(--ink); }
+  header { padding:32px 24px 12px; max-width:1400px; margin:auto; }
+  h1 { margin:0 0 6px; font-size:clamp(26px,4vw,40px); font-weight:normal; letter-spacing:.5px; }
+  .sub { color:var(--muted); font:14px/1.4 system-ui,sans-serif; }
+  .bar { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; font:14px system-ui,sans-serif; }
+  .bar input, .bar select { padding:8px 10px; border:1px solid #d8d0c4; border-radius:6px; background:#fff; font:inherit; }
+  .bar input { flex:1; min-width:200px; }
+  main { max-width:1400px; margin:auto; padding:12px 24px 48px; }
+  .grid { columns:280px; column-gap:14px; }
+  .item { break-inside:avoid; margin:0 0 14px; background:var(--card); border-radius:6px; overflow:hidden;
+          box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .item img { width:100%; display:block; filter:sepia(.08); cursor:zoom-in; background:#eee; min-height:120px; }
+  .cap { padding:9px 11px 10px; font:13px/1.4 system-ui,sans-serif; }
+  .cap .t { font-weight:600; }
+  .cap .d { margin-top:3px; }
+  .cap .meta { color:var(--muted); font-size:12px; margin-top:4px; }
+  .cap .meta span + span::before { content:' · '; }
+  .cap .ppl { font-size:12px; margin-top:4px; }
+  .cap .ppl b { font-weight:600; color:var(--muted); }
+  details.ap { margin-top:8px; border-top:1px solid var(--line); padding-top:7px; }
+  details.ap summary { cursor:pointer; color:var(--accent); font-size:12.5px; list-style:none; }
+  details.ap summary::before { content:'▸ '; }
+  details.ap[open] summary::before { content:'▾ '; }
+  .ap form { display:grid; gap:6px; margin-top:8px; }
+  .ap label { font-size:11.5px; color:var(--muted); display:grid; gap:2px; }
+  .ap input, .ap textarea { width:100%; padding:6px 8px; border:1px solid #d8d0c4; border-radius:5px; font:13px system-ui,sans-serif; }
+  .ap textarea { resize:vertical; min-height:48px; }
+  .ap .row { display:grid; grid-template-columns:90px 1fr; gap:6px; }
+  .ap .hp { position:absolute; left:-9999px; }
+  .ap button { justify-self:start; background:var(--accent); color:#fff; border:0; border-radius:5px; padding:7px 14px; cursor:pointer; font:13px system-ui,sans-serif; }
+  .ap button:disabled { opacity:.6; cursor:default; }
+  .ap .msg { font-size:12px; }
+  .ap .msg.ok { color:#2e7d32; } .ap .msg.err { color:#b3261e; }
+  .state { text-align:center; padding:60px 0; color:var(--muted); font:15px system-ui,sans-serif; }
+  .lb { position:fixed; inset:0; background:rgba(20,16,12,.94); display:none; align-items:center; justify-content:center;
+        flex-direction:column; z-index:10; padding:20px; }
+  .lb.open { display:flex; }
+  .lb img { max-width:94vw; max-height:76vh; box-shadow:0 10px 40px rgba(0,0,0,.5); }
+  .lb .meta { color:#eee; font:14px/1.55 system-ui,sans-serif; max-width:900px; text-align:center; margin-top:14px; }
+  .lb .meta a { color:#e7c08f; }
+  .lb button { position:absolute; background:none; border:0; color:#fff; font-size:38px; cursor:pointer; padding:10px 16px; }
+  .lb .x { top:6px; right:10px; } .lb .prev { left:6px; top:45%; } .lb .next { right:6px; top:45%; }
+  footer { text-align:center; color:var(--muted); font:12px system-ui,sans-serif; padding:0 20px 30px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Campazas · Fotografías antiguas</h1>
+  <div class="sub" id="sub">Cargando fotografías…</div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Buscar por personas, año, lugar, descripción…">
+    <select id="sort">
+      <option value="order">Orden original</option>
+      <option value="added">Recién añadidas</option>
+      <option value="year">Año (más antiguas primero)</option>
+      <option value="title">Título A–Z</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="state" id="state">Cargando…</div>
+</main>
+
+<div class="lb" id="lb">
+  <button class="x" onclick="closeLb()" aria-label="Cerrar">×</button>
+  <button class="prev" onclick="step(-1)" aria-label="Anterior">‹</button>
+  <img id="lbImg" alt="">
+  <div class="meta" id="lbMeta"></div>
+  <button class="next" onclick="step(1)" aria-label="Siguiente">›</button>
+</div>
+
+<footer>Cada fotografía pertenece a su autor. ¿Reconoces a alguien o sabes el año? Cuéntanoslo debajo de cada foto.</footer>
+
+<script>
+  // ⚠️ Pega aquí la URL de tu aplicación web de Apps Script (termina en /exec)
+  const API = 'https://script.google.com/macros/s/PEGA_AQUI_TU_ID/exec';
+
+  let ALL = [], VIEW = [], cur = -1;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const yearNum = p => { const m = String(p.year || '').match(/\d{4}/); return m ? +m[0] : 9999; };
+
+  function card(p, i) {
+    const meta = [p.year, p.place, p.owner].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
+    return `
+    <figure class="item">
+      <img loading="lazy" src="${esc(p.medium)}" alt="${esc(p.desc || p.title)}" onclick="openLb(${i})">
+      <figcaption class="cap">
+        <div class="t">${esc(p.title)}</div>
+        ${p.desc ? `<div class="d">${esc(p.desc)}</div>` : ''}
+        ${p.people ? `<div class="ppl"><b>En la foto:</b> ${esc(p.people)}</div>` : ''}
+        ${meta ? `<div class="meta">${meta}</div>` : ''}
+        <details class="ap">
+          <summary>¿Sabes algo de esta foto? Aporta datos</summary>
+          <form onsubmit="enviar(event,'${p.id}')">
+            <label>Descripción<textarea name="desc" maxlength="800" placeholder="Qué se ve, qué ocurría…"></textarea></label>
+            <label>Personas que aparecen<input name="people" maxlength="800" placeholder="De izquierda a derecha: …"></label>
+            <div class="row">
+              <label>Año<input name="year" maxlength="30" placeholder="h. 1960"></label>
+              <label>Lugar<input name="place" maxlength="200" placeholder="Plaza, calle, paraje…"></label>
+            </div>
+            <label>Comentario<textarea name="comment" maxlength="800" placeholder="Cualquier otro dato o anécdota"></textarea></label>
+            <label>Tu nombre (opcional)<input name="who" maxlength="80"></label>
+            <input class="hp" name="web" tabindex="-1" autocomplete="off">
+            <button type="submit">Enviar</button>
+            <div class="msg"></div>
+          </form>
+        </details>
+      </figcaption>
+    </figure>`;
+  }
+
+  function render() {
+    const q = $('q').value.trim().toLowerCase();
+    const s = $('sort').value;
+    VIEW = ALL.filter(p => !q || [p.title, p.desc, p.people, p.year, p.place, p.owner].join(' ').toLowerCase().includes(q));
+    VIEW.sort((a, b) =>
+      s === 'order' ? a.order - b.order :
+      s === 'added' ? b.added - a.added :
+      s === 'year'  ? yearNum(a) - yearNum(b) || a.order - b.order :
+                      a.title.localeCompare(b.title, 'es'));
+    $('grid').innerHTML = VIEW.map(card).join('');
+    $('state').style.display = VIEW.length ? 'none' : 'block';
+    $('state').textContent = 'No hay fotos que coincidan.';
+  }
+
+  function enviar(ev, id) {
+    ev.preventDefault();
+    const f = ev.target, btn = f.querySelector('button'), msg = f.querySelector('.msg');
+    const data = Object.fromEntries(new FormData(f).entries());
+    data.id = id;
+    if (!['desc','people','year','place','comment'].some(k => (data[k] || '').trim())) {
+      msg.className = 'msg err'; msg.textContent = 'Escribe al menos un dato.'; return;
+    }
+    btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Enviando…';
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
+      .then(r => r.json())
+      .then(r => {
+        if (!r.ok) throw new Error(r.error || 'No se pudo enviar.');
+        f.reset(); btn.disabled = false;
+        msg.className = 'msg ok'; msg.textContent = '¡Gracias! Lo revisaremos y lo añadiremos a la foto.';
+      })
+      .catch(err => { btn.disabled = false; msg.className = 'msg err'; msg.textContent = err.message || 'Error de conexión.'; });
+  }
+
+  function openLb(i) {
+    cur = i; const p = VIEW[i];
+    $('lbImg').src = p.large; $('lbImg').alt = p.desc || p.title;
+    $('lbMeta').innerHTML = `<b>${esc(p.title)}</b>
+      ${p.desc ? '<br>' + esc(p.desc) : ''}
+      ${p.people ? '<br>En la foto: ' + esc(p.people) : ''}
+      <br>${[p.year, p.place, p.owner ? 'Autor: ' + p.owner : '', p.license].filter(Boolean).map(esc).join(' · ')}
+      ${p.sourceUrl ? ` · <a href="${esc(p.sourceUrl)}" target="_blank" rel="noopener">Ver original${p.fromFlickr ? ' en Flickr' : ''}</a>` : ''}
+      · <a href="${esc(p.large)}" target="_blank" rel="noopener">Abrir a tamaño grande</a>
+      <br><small>${i + 1} / ${VIEW.length}</small>`;
+    $('lb').classList.add('open');
+  }
+  function closeLb() { $('lb').classList.remove('open'); }
+  function step(d) { if (VIEW.length) openLb((cur + d + VIEW.length) % VIEW.length); }
+
+  document.addEventListener('keydown', e => {
+    if (!$('lb').classList.contains('open')) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowRight') step(1);
+    if (e.key === 'ArrowLeft') step(-1);
+  });
+  $('lb').addEventListener('click', e => { if (e.target.id === 'lb') closeLb(); });
+  $('q').addEventListener('input', render);
+  $('sort').addEventListener('change', render);
+
+  fetch(API + '?api=photos')
+    .then(r => r.json())
+    .then(r => {
+      if (r.error) throw new Error(r.error);
+      ALL = r.photos; $('sub').textContent = `${r.total} fotografías`; render();
+    })
+    .catch(err => { $('sub').textContent = 'No se pudieron cargar las fotos.'; $('state').textContent = err.message; });
+</script>
+</body>
+</html>
