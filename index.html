@@ -30,6 +30,11 @@
   .cap .meta span + span::before { content:' · '; }
   .cap .ppl { font-size:12px; margin-top:4px; }
   .cap .ppl b { font-weight:600; color:var(--muted); }
+  .wa { display:inline-flex; align-items:center; gap:6px; margin-top:8px; background:#25d366; color:#fff; border:0;
+        border-radius:16px; padding:5px 12px 5px 9px; font:600 12.5px system-ui,sans-serif; cursor:pointer; text-decoration:none; }
+  .wa:hover { background:#1ebe5a; }
+  .wa svg { width:16px; height:16px; fill:#fff; }
+  .lb .wa { position:static; font-size:13px; margin-top:10px; }
   details.ap { margin-top:8px; border-top:1px solid var(--line); padding-top:7px; }
   details.ap summary { cursor:pointer; color:var(--accent); font-size:12.5px; list-style:none; }
   details.ap summary::before { content:'▸ '; }
@@ -63,8 +68,8 @@
   <div class="bar">
     <input id="q" type="search" placeholder="Buscar por personas, año, lugar, descripción…">
     <select id="sort">
+      <option value="added" selected>Más recientes primero</option>
       <option value="order">Orden original</option>
-      <option value="added">Recién añadidas</option>
       <option value="year">Año (más antiguas primero)</option>
       <option value="title">Título A–Z</option>
     </select>
@@ -88,12 +93,31 @@
 
 <script>
   // ⚠️ Pega aquí la URL de tu aplicación web de Apps Script (termina en /exec)
-  const API = 'https://script.google.com/macros/s/AKfycbyPItVNGB1YD1ZcIcvlh8SThmh2a5C06BV_uLI9ijGNvNHio5UCUt8Oupz_5p8CV4FN/exec';
+  const API = 'https://script.google.com/macros/s/PEGA_AQUI_TU_ID/exec';
 
   let ALL = [], VIEW = [], cur = -1;
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const yearNum = p => { const m = String(p.year || '').match(/\d{4}/); return m ? +m[0] : 9999; };
+
+  const WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5.1 5.3-1.4A9.9 9.9 0 1 0 12.04 2zm0 18.1a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3.1.8.8-3-.2-.3a8.2 8.2 0 1 1 7 3.8zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>';
+
+  const photoUrl = p => location.origin + location.pathname + '#foto=' + p.id;
+  function waLink(p) {
+    const extra = [p.desc, p.year, p.place].filter(Boolean).join(' · ');
+    const text = `📷 ${p.title}${extra ? '\n' + extra : ''}\n\nFotografías antiguas de Campazas. ¿Reconoces a alguien?\n${photoUrl(p)}`;
+    return 'https://wa.me/?text=' + encodeURIComponent(text);
+  }
+
+  // Abre la foto indicada en el enlace (#foto=ID)
+  function openFromHash() {
+    const m = location.hash.match(/foto=([\w-]+)/);
+    if (!m) return;
+    let i = VIEW.findIndex(p => p.id === m[1]);
+    if (i < 0) { $('q').value = ''; render(); i = VIEW.findIndex(p => p.id === m[1]); }
+    if (i >= 0) openLb(i);
+  }
+  window.addEventListener('hashchange', openFromHash);
 
   function card(p, i) {
     const meta = [p.year, p.place, p.owner].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
@@ -105,6 +129,7 @@
         ${p.desc ? `<div class="d">${esc(p.desc)}</div>` : ''}
         ${p.people ? `<div class="ppl"><b>En la foto:</b> ${esc(p.people)}</div>` : ''}
         ${meta ? `<div class="meta">${meta}</div>` : ''}
+        <a class="wa" href="${waLink(p)}" target="_blank" rel="noopener">${WA_ICON}Compartir</a>
         <details class="ap">
           <summary>¿Sabes algo de esta foto? Aporta datos</summary>
           <form onsubmit="enviar(event,'${p.id}')">
@@ -167,10 +192,12 @@
       <br>${[p.year, p.place, p.owner ? 'Autor: ' + p.owner : '', p.license].filter(Boolean).map(esc).join(' · ')}
       ${p.sourceUrl ? ` · <a href="${esc(p.sourceUrl)}" target="_blank" rel="noopener">Ver original${p.fromFlickr ? ' en Flickr' : ''}</a>` : ''}
       · <a href="${esc(p.large)}" target="_blank" rel="noopener">Abrir a tamaño grande</a>
+      <br><a class="wa" href="${waLink(p)}" target="_blank" rel="noopener">${WA_ICON}Compartir por WhatsApp</a>
       <br><small>${i + 1} / ${VIEW.length}</small>`;
+    history.replaceState(null, '', '#foto=' + p.id);
     $('lb').classList.add('open');
   }
-  function closeLb() { $('lb').classList.remove('open'); }
+  function closeLb() { $('lb').classList.remove('open'); history.replaceState(null, '', location.pathname + location.search); }
   function step(d) { if (VIEW.length) openLb((cur + d + VIEW.length) % VIEW.length); }
 
   document.addEventListener('keydown', e => {
@@ -187,7 +214,7 @@
     .then(r => r.json())
     .then(r => {
       if (r.error) throw new Error(r.error);
-      ALL = r.photos; $('sub').textContent = `${r.total} fotografías`; render();
+      ALL = r.photos; $('sub').textContent = `${r.total} fotografías`; render(); openFromHash();
     })
     .catch(err => { $('sub').textContent = 'No se pudieron cargar las fotos.'; $('state').textContent = err.message; });
 </script>
