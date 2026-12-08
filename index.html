@@ -30,6 +30,17 @@
   .cap .meta span + span::before { content:' · '; }
   .cap .ppl { font-size:12px; margin-top:4px; }
   .cap .ppl b { font-weight:600; color:var(--muted); }
+  .acts { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+  .acts .wa { margin-top:0; }
+  .like { display:inline-flex; align-items:center; gap:5px; background:#fff; border:1px solid #e3c9c9; color:#b23a48;
+          border-radius:16px; padding:4px 11px; font:600 12.5px system-ui,sans-serif; cursor:pointer; transition:transform .1s; }
+  .like:hover { background:#fdf1f2; }
+  .like:active { transform:scale(.92); }
+  .like .h { font-size:15px; line-height:1; }
+  .like.on { background:#b23a48; border-color:#b23a48; color:#fff; }
+  .lb .like { position:static; font-size:13px; }
+  .lb .acts { justify-content:center; }
+  .lb img { cursor:zoom-in; }
   .wa { display:inline-flex; align-items:center; gap:6px; margin-top:8px; background:#25d366; color:#fff; border:0;
         border-radius:16px; padding:5px 12px 5px 9px; font:600 12.5px system-ui,sans-serif; cursor:pointer; text-decoration:none; }
   .wa:hover { background:#1ebe5a; }
@@ -69,6 +80,7 @@
     <input id="q" type="search" placeholder="Buscar por personas, año, lugar, descripción…">
     <select id="sort">
       <option value="added" selected>Más recientes primero</option>
+      <option value="likes">Más gustadas</option>
       <option value="order">Orden original</option>
       <option value="year">Año (más antiguas primero)</option>
       <option value="title">Título A–Z</option>
@@ -119,6 +131,40 @@
   }
   window.addEventListener('hashchange', openFromHash);
 
+  // ---- Me gusta (el navegador recuerda qué fotos has marcado) ----
+  let LIKED = new Set();
+  try { LIKED = new Set(JSON.parse(localStorage.getItem('campazas_likes') || '[]')); } catch (e) {}
+  const saveLiked = () => { try { localStorage.setItem('campazas_likes', JSON.stringify([...LIKED])); } catch (e) {} };
+
+  function likeBtn(p) {
+    const on = LIKED.has(p.id);
+    return `<button type="button" class="like${on ? ' on' : ''}" data-id="${p.id}" onclick="toggleLike('${p.id}')"
+      aria-pressed="${on}" title="${on ? 'Quitar me gusta' : 'Me gusta'}"><span class="h">${on ? '♥' : '♡'}</span><span class="n">${p.likes || 0}</span></button>`;
+  }
+
+  function paintLike(p) {
+    document.querySelectorAll(`.like[data-id="${p.id}"]`).forEach(b => b.outerHTML = likeBtn(p));
+  }
+
+  function toggleLike(id) {
+    const p = ALL.find(x => x.id === id);
+    if (!p) return;
+    const delta = LIKED.has(id) ? -1 : 1;
+    // Respuesta inmediata en pantalla; luego se confirma con el servidor
+    delta > 0 ? LIKED.add(id) : LIKED.delete(id);
+    p.likes = Math.max(0, (p.likes || 0) + delta);
+    saveLiked(); paintLike(p);
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                 body: JSON.stringify({ action: 'like', id, delta }) })
+      .then(r => r.json())
+      .then(r => { if (!r.ok) throw new Error(r.error); p.likes = r.likes; paintLike(p); })
+      .catch(() => {           // si falla, deshace
+        delta > 0 ? LIKED.delete(id) : LIKED.add(id);
+        p.likes = Math.max(0, (p.likes || 0) - delta);
+        saveLiked(); paintLike(p);
+      });
+  }
+
   function card(p, i) {
     const meta = [p.year, p.place, p.owner].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
     return `
@@ -129,7 +175,7 @@
         ${p.desc ? `<div class="d">${esc(p.desc)}</div>` : ''}
         ${p.people ? `<div class="ppl"><b>En la foto:</b> ${esc(p.people)}</div>` : ''}
         ${meta ? `<div class="meta">${meta}</div>` : ''}
-        <a class="wa" href="${waLink(p)}" target="_blank" rel="noopener">${WA_ICON}Compartir</a>
+        <div class="acts">${likeBtn(p)}<a class="wa" href="${waLink(p)}" target="_blank" rel="noopener">${WA_ICON}Compartir</a></div>
         <details class="ap">
           <summary>¿Sabes algo de esta foto? Aporta datos</summary>
           <form onsubmit="enviar(event,'${p.id}')">
@@ -157,6 +203,7 @@
     VIEW.sort((a, b) =>
       s === 'order' ? a.order - b.order :
       s === 'added' ? b.added - a.added :
+      s === 'likes' ? (b.likes || 0) - (a.likes || 0) || b.added - a.added :
       s === 'year'  ? yearNum(a) - yearNum(b) || a.order - b.order :
                       a.title.localeCompare(b.title, 'es'));
     $('grid').innerHTML = VIEW.map(card).join('');
@@ -186,13 +233,13 @@
   function openLb(i) {
     cur = i; const p = VIEW[i];
     $('lbImg').src = p.large; $('lbImg').alt = p.desc || p.title;
+    $('lbImg').onclick = () => window.open(p.driveUrl, '_blank', 'noopener');
     $('lbMeta').innerHTML = `<b>${esc(p.title)}</b>
       ${p.desc ? '<br>' + esc(p.desc) : ''}
       ${p.people ? '<br>En la foto: ' + esc(p.people) : ''}
       <br>${[p.year, p.place, p.owner ? 'Autor: ' + p.owner : '', p.license].filter(Boolean).map(esc).join(' · ')}
-      ${p.sourceUrl ? ` · <a href="${esc(p.sourceUrl)}" target="_blank" rel="noopener">Ver original${p.fromFlickr ? ' en Flickr' : ''}</a>` : ''}
-      · <a href="${esc(p.large)}" target="_blank" rel="noopener">Abrir a tamaño grande</a>
-      <br><a class="wa" href="${waLink(p)}" target="_blank" rel="noopener">${WA_ICON}Compartir por WhatsApp</a>
+      · <a href="${esc(p.driveUrl)}" target="_blank" rel="noopener">Ver foto grande</a>
+      <div class="acts">${likeBtn(p)}<a class="wa" href="${waLink(p)}" target="_blank" rel="noopener">${WA_ICON}Compartir por WhatsApp</a></div>
       <br><small>${i + 1} / ${VIEW.length}</small>`;
     history.replaceState(null, '', '#foto=' + p.id);
     $('lb').classList.add('open');
