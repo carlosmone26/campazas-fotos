@@ -1,341 +1,489 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Campazas · Fotografías antiguas</title>
-<meta name="description" content="Archivo colaborativo de fotografías antiguas de Campazas. ¿Reconoces a alguien? Ayúdanos a documentarlas.">
-<meta property="og:title" content="Campazas · Fotografías antiguas">
-<meta property="og:description" content="Archivo colaborativo de fotografías antiguas de Campazas. ¿Reconoces a alguien?">
-<meta property="og:type" content="website">
-<style>
-  :root { --bg:#f6f3ee; --ink:#2b2620; --muted:#7a7066; --card:#fff; --accent:#8a5a2b; --line:#e4dccf; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family: Georgia, 'Times New Roman', serif; background:var(--bg); color:var(--ink); }
-  header { padding:32px 24px 12px; max-width:1400px; margin:auto; }
-  h1 { margin:0 0 6px; font-size:clamp(26px,4vw,40px); font-weight:normal; letter-spacing:.5px; }
-  .sub { color:var(--muted); font:14px/1.4 system-ui,sans-serif; }
-  .bar { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; font:14px system-ui,sans-serif; }
-  .bar input, .bar select { padding:8px 10px; border:1px solid #d8d0c4; border-radius:6px; background:#fff; font:inherit; }
-  .bar input { flex:1; min-width:200px; }
-  main { max-width:1400px; margin:auto; padding:12px 24px 48px; }
-  .grid { columns:280px; column-gap:14px; }
-  .tabs { display:flex; gap:6px; margin-top:16px; border-bottom:1px solid var(--line); }
-  .tabs button { background:none; border:0; border-bottom:3px solid transparent; padding:9px 14px; cursor:pointer;
-                 font:15px Georgia,serif; color:var(--muted); margin-bottom:-1px; }
-  .tabs button.on { color:var(--ink); border-bottom-color:var(--accent); }
-  .tabs .count { font:12px system-ui,sans-serif; background:#efe7da; border-radius:10px; padding:1px 7px; margin-left:4px; }
-  .badge { display:inline-block; margin-top:6px; font:600 11.5px system-ui,sans-serif; color:var(--accent);
-           background:#f6ecdf; border-radius:10px; padding:2px 9px; cursor:pointer; border:0; }
-  .anecs { max-width:1000px; margin:auto; display:grid; gap:22px; }
-  .anec { display:grid; grid-template-columns:minmax(180px, 380px) 1fr; gap:22px; background:var(--card);
-          border-radius:8px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.08); }
-  .anec img { width:100%; height:100%; max-height:420px; object-fit:cover; cursor:zoom-in; filter:sepia(.08); }
-  .anec .body { padding:18px 20px 18px 0; font:14px/1.55 system-ui,sans-serif; }
-  .anec h3 { font:normal 21px Georgia,serif; margin:0 0 4px; }
-  .anec .meta { color:var(--muted); font-size:13px; }
-  .anec blockquote { margin:14px 0 0; padding:2px 0 2px 14px; border-left:3px solid #d9c3a5; font:16px/1.6 Georgia,serif; }
-  .anec blockquote .who { display:block; font:12.5px system-ui,sans-serif; color:var(--muted); margin-top:4px; }
-  @media (max-width:640px) { .anec { grid-template-columns:1fr; } .anec .body { padding:0 16px 16px; } }
-  .lb .anec-lb { font:15px/1.55 Georgia,serif; color:#f1e6d6; margin-top:8px; text-align:left; }
-  .lb .anec-lb p { margin:6px 0; }
-  footer p { margin:6px auto; max-width:760px; }
-  footer a { color:var(--accent); }
-  .item { break-inside:avoid; margin:0 0 14px; background:var(--card); border-radius:6px; overflow:hidden;
-          box-shadow:0 1px 3px rgba(0,0,0,.08); }
-  .item img { width:100%; display:block; filter:sepia(.08); cursor:zoom-in; background:#eee; min-height:120px; }
-  .cap { padding:9px 11px 10px; font:13px/1.4 system-ui,sans-serif; }
-  .cap .t { font-weight:600; }
-  .cap .d { margin-top:3px; }
-  .cap .meta { color:var(--muted); font-size:12px; margin-top:4px; }
-  .cap .meta span + span::before { content:' · '; }
-  .cap .ppl { font-size:12px; margin-top:4px; }
-  .cap .ppl b { font-weight:600; color:var(--muted); }
-  .acts { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
-  .acts .wa { margin-top:0; }
-  .like { display:inline-flex; align-items:center; gap:5px; background:#fff; border:1px solid #e3c9c9; color:#b23a48;
-          border-radius:16px; padding:4px 11px; font:600 12.5px system-ui,sans-serif; cursor:pointer; transition:transform .1s; }
-  .like:hover { background:#fdf1f2; }
-  .like:active { transform:scale(.92); }
-  .like .h { font-size:15px; line-height:1; }
-  .like.on { background:#b23a48; border-color:#b23a48; color:#fff; }
-  .lb .like { position:static; font-size:13px; }
-  .lb .acts { justify-content:center; }
-  .lb img { cursor:zoom-in; }
-  .wa { display:inline-flex; align-items:center; gap:6px; margin-top:8px; background:#25d366; color:#fff; border:0;
-        border-radius:16px; padding:5px 12px 5px 9px; font:600 12.5px system-ui,sans-serif; cursor:pointer; text-decoration:none; }
-  .wa:hover { background:#1ebe5a; }
-  .wa svg { width:16px; height:16px; fill:#fff; }
-  .lb .wa { position:static; font-size:13px; margin-top:10px; }
-  details.ap { margin-top:8px; border-top:1px solid var(--line); padding-top:7px; }
-  details.ap summary { cursor:pointer; color:var(--accent); font-size:12.5px; list-style:none; }
-  details.ap summary::before { content:'▸ '; }
-  details.ap[open] summary::before { content:'▾ '; }
-  .ap form { display:grid; gap:6px; margin-top:8px; }
-  .ap label { font-size:11.5px; color:var(--muted); display:grid; gap:2px; }
-  .ap input, .ap textarea { width:100%; padding:6px 8px; border:1px solid #d8d0c4; border-radius:5px; font:13px system-ui,sans-serif; }
-  .ap textarea { resize:vertical; min-height:48px; }
-  .ap .row { display:grid; grid-template-columns:90px 1fr; gap:6px; }
-  .ap .hp { position:absolute; left:-9999px; }
-  .ap button { justify-self:start; background:var(--accent); color:#fff; border:0; border-radius:5px; padding:7px 14px; cursor:pointer; font:13px system-ui,sans-serif; }
-  .ap button:disabled { opacity:.6; cursor:default; }
-  .ap .msg { font-size:12px; }
-  .ap .msg.ok { color:#2e7d32; } .ap .msg.err { color:#b3261e; }
-  .state { text-align:center; padding:60px 0; color:var(--muted); font:15px system-ui,sans-serif; }
-  .lb { position:fixed; inset:0; background:rgba(20,16,12,.94); display:none; align-items:center; justify-content:center;
-        flex-direction:column; z-index:10; padding:20px; }
-  .lb.open { display:flex; }
-  .lb img { max-width:94vw; max-height:76vh; box-shadow:0 10px 40px rgba(0,0,0,.5); }
-  .lb .meta { color:#eee; font:14px/1.55 system-ui,sans-serif; max-width:900px; text-align:center; margin-top:14px; }
-  .lb .meta a { color:#e7c08f; }
-  .lb button { position:absolute; background:none; border:0; color:#fff; font-size:38px; cursor:pointer; padding:10px 16px; }
-  .lb .x { top:6px; right:10px; } .lb .prev { left:6px; top:45%; } .lb .next { right:6px; top:45%; }
-  footer { text-align:center; color:var(--muted); font:12px system-ui,sans-serif; padding:0 20px 30px; }
-</style>
-</head>
-<body>
-<header>
-  <h1>Campazas · Fotografías antiguas</h1>
-  <div class="sub" id="sub">Cargando fotografías…</div>
-  <div class="bar">
-    <input id="q" type="search" placeholder="Buscar por personas, año, lugar, descripción…">
-    <select id="sort">
-      <option value="added" selected>Más recientes primero</option>
-      <option value="likes">Más gustadas</option>
-      <option value="order">Orden original</option>
-      <option value="year">Año (más antiguas primero)</option>
-      <option value="title">Título A–Z</option>
-    </select>
-  </div>
-  <nav class="tabs">
-    <button type="button" data-v="all" class="on" onclick="setMode('all')">Todas las fotos</button>
-    <button type="button" data-v="anec" onclick="setMode('anec')">Anécdotas<span class="count" id="nAnec">0</span></button>
-  </nav>
-</header>
+/**
+ * Galería "Campazas · Fotografías antiguas" — Google Apps Script Web App
+ *
+ * - Todas las fotos viven en la carpeta de Drive FOLDER_ID; los datos de cada foto
+ *   se guardan en la DESCRIPCIÓN del archivo de Drive.
+ * - Los visitantes proponen datos (descripción, personas, año, lugar) desde la web.
+ *   Las propuestas van a la hoja "Propuestas" como Pendiente.
+ * - En la hoja, cambia "Estado" a "Aceptada" y la descripción de la foto se actualiza
+ *   con lo que haya en esa fila (puedes corregirla antes de aceptar). "Rechazada" la descarta.
+ *
+ * PUESTA EN MARCHA (orden):
+ *   1. importarFlickr()     (solo si aún no lo hiciste)
+ *   2. compartirCarpeta()
+ *   3. configurarHoja()     -> crea la hoja de propuestas y el activador de aprobación
+ *   4. configurarCatalogo() -> crea "Catálogo de fotos" en la carpeta (se actualiza cada hora)
+ *   5. probarAviso()        -> autoriza el envío de correo
+ *   6. Implementar > Gestionar implementaciones > Nueva versión
+ *
+ * Formato de la descripción en Drive (lo escribe el script; también puedes editarlo a mano):
+ *    Título
+ *    Descripción: …
+ *    Personas: …
+ *    Año: …
+ *    Lugar: …
+ *    Anécdota: …   (puede haber varias líneas "Anécdota:")
+ *    Autor: …
+ *    Licencia: …
+ *    Fuente: https://…
+ */
 
-<main>
-  <div class="grid" id="grid"></div>
-  <div class="state" id="state">Cargando…</div>
-</main>
+const FOLDER_ID = '1aAUBkbhrF5JObcmFK1hC4kYHHtZjSJoU';
+const TITLE = 'Campazas · Fotografías antiguas';
+const DEFAULT_AUTHOR = '';
+const CACHE_SECONDS = 600;
+const SHEET_NAME = 'Propuestas';
+const NOTIFY_EMAIL = 'carlosmonedero@gmail.com';
 
-<div class="lb" id="lb">
-  <button class="x" onclick="closeLb()" aria-label="Cerrar">×</button>
-  <button class="prev" onclick="step(-1)" aria-label="Anterior">‹</button>
-  <img id="lbImg" alt="">
-  <div class="meta" id="lbMeta"></div>
-  <button class="next" onclick="step(1)" aria-label="Siguiente">›</button>
-</div>
+const FIELDS = ['title', 'desc', 'people', 'year', 'place', 'author', 'license', 'source'];
+const LABELS = { desc: 'Descripción', people: 'Personas', year: 'Año', place: 'Lugar',
+                 author: 'Autor', license: 'Licencia', source: 'Fuente' };
 
-<footer>
-  <p>Cada fotografía pertenece a su autor. ¿Reconoces a alguien, sabes el año o tienes una anécdota? Cuéntanoslo debajo de cada foto.</p>
-  <p>Si apareces en alguna fotografía, o aparece un familiar tuyo, y prefieres que no se publique, dínoslo y la retiraremos sin ningún problema:
-     <a href="mailto:carlosmonedero@gmail.com?subject=Retirar%20foto%20de%20la%20galer%C3%ADa%20de%20Campazas">solicitar la retirada de una foto</a>.</p>
-</footer>
+// Columnas de la hoja de propuestas
+const COLS = ['Fecha', 'Foto ID', 'Miniatura', 'Descripción', 'Personas', 'Año', 'Lugar',
+              'Comentario', 'Aportado por', 'Estado', 'Revisado', 'Datos anteriores', 'Anécdota', 'Título'];
+const C = Object.fromEntries(COLS.map((c, i) => [c, i + 1]));
 
-<script>
-  // ⚠️ Pega aquí la URL de tu aplicación web de Apps Script (termina en /exec)
-  const API = 'https://script.google.com/macros/s/AKfycbyPItVNGB1YD1ZcIcvlh8SThmh2a5C06BV_uLI9ijGNvNHio5UCUt8Oupz_5p8CV4FN/exec';
+const FLICKR = `
+21868185@N00/129425245 21868185@N00/835913334 10544645@N00/224377843 21868185@N00/2569483229
+21868185@N00/143461824 8977881@N05/559498098 21868185@N00/2570308492 21868185@N00/314002283
+21868185@N00/129426973 21868185@N00/143461839 21868185@N00/2569483689 21868185@N00/129425456
+21868185@N00/129426655 21868185@N00/129426905 21868185@N00/129426928 21868185@N00/2570308626
+21868185@N00/129426483 21868185@N00/129426448 21868185@N00/129425272 21868185@N00/129426516
+8977881@N05/558628033 8977881@N05/559498120 21868185@N00/129426768 21868185@N00/129426176
+21868185@N00/129426050 21868185@N00/129425214 21868185@N00/314002181 8977881@N05/559498110
+21868185@N00/129426237 21868185@N00/129425740 21868185@N00/129426302 21868185@N00/129426201
+21868185@N00/129426350 8977881@N05/559498130 21868185@N00/129426538 21868185@N00/129426270
+21868185@N00/129425859 21868185@N00/129426123 10544645@N00/145548599 21868185@N00/140777339
+21868185@N00/835916122 21868185@N00/129426823 21868185@N00/129427320 10544645@N00/145514857
+21868185@N00/129426368 21868185@N00/129427221 10544645@N00/145514006 21868185@N00/129427171
+21868185@N00/129427025 21868185@N00/129426463 21868185@N00/129426567 21868185@N00/140777314
+21868185@N00/129425921 21868185@N00/129427273 21868185@N00/129425828 21868185@N00/129427112
+21868185@N00/129427414 21868185@N00/129423918 21868185@N00/129426551 21868185@N00/129427071
+21868185@N00/129425326 21868185@N00/129425796 21868185@N00/129425302 21868185@N00/129426035
+21868185@N00/129426022 21868185@N00/129426750 21868185@N00/129425170 21868185@N00/129426988
+8977881@N05/559498116
+`.trim().split(/\s+/);
 
-  let ALL = [], VIEW = [], cur = -1;
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const yearNum = p => { const m = String(p.year || '').match(/\d{4}/); return m ? +m[0] : 9999; };
+/* ============================ WEB ============================ */
 
-  const WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5.1 5.3-1.4A9.9 9.9 0 1 0 12.04 2zm0 18.1a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3.1.8.8-3-.2-.3a8.2 8.2 0 1 1 7 3.8zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>';
-
-  // ⚠️ Dirección pública de la web (para los enlaces que se comparten)
-  const SITE_URL = 'https://TU_USUARIO.github.io/campazas-fotos/';
-  const photoUrl = p => SITE_URL + '#foto=' + p.id;
-  function waLink(p) {
-    const extra = [p.desc, p.year, p.place].filter(Boolean).join(' · ');
-    const text = `📷 ${p.title}${extra ? '\n' + extra : ''}\n\nFotografías antiguas de Campazas. ¿Reconoces a alguien?\n${photoUrl(p)}`;
-    return 'https://wa.me/?text=' + encodeURIComponent(text);
+/**
+ * API para la web estática (GitHub Pages):
+ *   GET  …/exec?api=photos          -> { photos:[…], total }
+ *   POST …/exec  (body JSON, Content-Type text/plain) -> { ok:true } | { ok:false, error }
+ * Sin ?api= sigue sirviendo la versión HTML de Apps Script (con el aviso de Google).
+ */
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.refresh === '1') clearCache_();
+  if (p.api === 'photos') {
+    try { return json_(getPhotos()); }
+    catch (err) { return json_({ error: err.message }); }
   }
+  const t = HtmlService.createTemplateFromFile('Index');
+  t.appTitle = TITLE;
+  return t.evaluate()
+    .setTitle(TITLE)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
 
-  // Abre la foto indicada en el enlace (#foto=ID)
-  function openFromHash() {
-    if (/anecdotas/.test(location.hash)) { setMode('anec'); return; }
-    const m = location.hash.match(/foto=([\w-]+)/);
-    if (!m) return;
-    if (MODE === 'anec' && !(ALL.find(p => p.id === m[1]) || {}).anecs?.length) setMode('all');
-    let i = VIEW.findIndex(p => p.id === m[1]);
-    if (i < 0) { $('q').value = ''; render(); i = VIEW.findIndex(p => p.id === m[1]); }
-    if (i >= 0) openLb(i);
+/** Fotos (caché 10 min) + "me gusta" siempre al día. */
+function getPhotos() {
+  const base = getPhotosBase_();
+  const likes = getLikes_();
+  base.photos.forEach(p => p.likes = likes[p.id] || 0);
+  return base;
+}
+
+function getPhotosBase_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('photos');
+  if (hit) return JSON.parse(hit);
+
+  const files = DriveApp.getFolderById(FOLDER_ID).getFiles();
+  const photos = [];
+  while (files.hasNext()) {
+    const f = files.next();
+    if (!/^image\//.test(f.getMimeType())) continue;
+    const m = parseDesc_(f.getDescription(), f.getName());
+    const id = f.getId();
+    photos.push({
+      id, name: f.getName(),
+      title: m.title, desc: m.desc, people: m.people, year: m.year, place: m.place, anecs: m.anecs,
+      owner: m.author || DEFAULT_AUTHOR, license: m.license, sourceUrl: m.source,
+      fromFlickr: /^flickr_/.test(f.getName()),
+      driveUrl: 'https://drive.google.com/file/d/' + id + '/view',
+      added: f.getDateCreated().getTime(),
+      medium: thumb_(id, 640),
+      large: thumb_(id, 1600)
+    });
   }
-  window.addEventListener('hashchange', openFromHash);
+  photos.sort((a, b) => a.name.localeCompare(b.name, 'es', { numeric: true }));
+  photos.forEach((p, i) => p.order = i);
 
-  // ---- Me gusta (el navegador recuerda qué fotos has marcado) ----
-  let LIKED = new Set();
-  try { LIKED = new Set(JSON.parse(localStorage.getItem('campazas_likes') || '[]')); } catch (e) {}
-  const saveLiked = () => { try { localStorage.setItem('campazas_likes', JSON.stringify([...LIKED])); } catch (e) {} };
+  const payload = { photos, total: photos.length };
+  try { cache.put('photos', JSON.stringify(payload), CACHE_SECONDS); } catch (err) {}
+  return payload;
+}
 
-  function likeBtn(p) {
-    const on = LIKED.has(p.id);
-    return `<button type="button" class="like${on ? ' on' : ''}" data-id="${p.id}" onclick="toggleLike('${p.id}')"
-      aria-pressed="${on}" title="${on ? 'Quitar me gusta' : 'Me gusta'}"><span class="h">${on ? '♥' : '♡'}</span><span class="n">${p.likes || 0}</span></button>`;
+function doPost(e) {
+  try {
+    const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (d.action === 'like') return json_(meGusta(d.id, d.delta));
+    return json_(proponer(d));
+  } catch (err) {
+    return json_({ ok: false, error: err.message });
   }
+}
 
-  function paintLike(p) {
-    document.querySelectorAll(`.like[data-id="${p.id}"]`).forEach(b => b.outerHTML = likeBtn(p));
-  }
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
 
-  function toggleLike(id) {
-    const p = ALL.find(x => x.id === id);
-    if (!p) return;
-    const delta = LIKED.has(id) ? -1 : 1;
-    // Respuesta inmediata en pantalla; luego se confirma con el servidor
-    delta > 0 ? LIKED.add(id) : LIKED.delete(id);
-    p.likes = Math.max(0, (p.likes || 0) + delta);
-    saveLiked(); paintLike(p);
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                 body: JSON.stringify({ action: 'like', id, delta }) })
-      .then(r => r.json())
-      .then(r => { if (!r.ok) throw new Error(r.error); p.likes = r.likes; paintLike(p); })
-      .catch(() => {           // si falla, deshace
-        delta > 0 ? LIKED.delete(id) : LIKED.add(id);
-        p.likes = Math.max(0, (p.likes || 0) - delta);
-        saveLiked(); paintLike(p);
-      });
-  }
+/** Recibe una propuesta desde la web. */
+function proponer(d) {
+  d = d || {};
+  if (d.web) return { ok: true };                              // trampa anti-bots (campo oculto)
+  const clean = v => String(v || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 800);
+  const p = { title: clean(d.title).slice(0, 150), desc: clean(d.desc), people: clean(d.people), year: clean(d.year).slice(0, 30),
+              place: clean(d.place), comment: clean(d.comment), who: clean(d.who).slice(0, 80),
+              anec: String(d.anec || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 1500) };
+  if (!p.title && !p.desc && !p.people && !p.year && !p.place && !p.comment && !p.anec) throw new Error('Rellena al menos un campo.');
 
-  function card(p, i) {
-    const meta = [p.year, p.place, p.owner].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
-    return `
-    <figure class="item">
-      <img loading="lazy" src="${esc(p.medium)}" alt="${esc(p.desc || p.title)}" onclick="openLb(${i})">
-      <figcaption class="cap">
-        <div class="t">${esc(p.title)}</div>
-        ${p.desc ? `<div class="d">${esc(p.desc)}</div>` : ''}
-        ${p.people ? `<div class="ppl"><b>En la foto:</b> ${esc(p.people)}</div>` : ''}
-        ${meta ? `<div class="meta">${meta}</div>` : ''}
-        ${hasAnec(p) ? `<button type="button" class="badge" onclick="openLb(${i})">📖 ${p.anecs.length === 1 ? 'Tiene una anécdota' : p.anecs.length + ' anécdotas'}</button>` : ''}
-        <div class="acts">${likeBtn(p)}<a class="wa" href="${waLink(p)}" target="_blank" rel="noopener">${WA_ICON}Compartir</a></div>
-        <details class="ap">
-          <summary>¿Sabes algo de esta foto? Aporta datos</summary>
-          <form onsubmit="enviar(event,'${p.id}')">
-            <label>Descripción<textarea name="desc" maxlength="800" placeholder="Qué se ve, qué ocurría…"></textarea></label>
-            <label>Personas que aparecen<input name="people" maxlength="800" placeholder="De izquierda a derecha: …"></label>
-            <div class="row">
-              <label>Año<input name="year" maxlength="30" placeholder="h. 1960"></label>
-              <label>Lugar<input name="place" maxlength="200" placeholder="Plaza, calle, paraje…"></label>
-            </div>
-            <label>Anécdota<textarea name="anec" maxlength="1500" placeholder="¿Recuerdas algo que pasó ese día o una historia de quien sale?"></textarea></label>
-            <label>Comentario<textarea name="comment" maxlength="800" placeholder="Cualquier otro dato o corrección"></textarea></label>
-            <label>Tu nombre (opcional)<input name="who" maxlength="80"></label>
-            <input class="hp" name="web" tabindex="-1" autocomplete="off">
-            <button type="submit">Enviar</button>
-            <div class="msg"></div>
-          </form>
-        </details>
-      </figcaption>
-    </figure>`;
-  }
+  const known = getPhotos().photos.find(x => x.id === d.id);
+  if (!known) throw new Error('Foto no encontrada.');
 
-  let MODE = 'all';
-  const hasAnec = p => (p.anecs || []).length > 0;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = sheet_();
+    const before = ['Título: ' + known.title].concat(['desc', 'people', 'year', 'place'].filter(k => known[k])
+      .map(k => LABELS[k] + ': ' + known[k])).join(' | ');
+    // La más reciente siempre arriba (fila 2)
+    sh.insertRowAfter(1);
+    sh.getRange(2, 1, 1, COLS.length)
+      .setValues([[new Date(), d.id, '', p.desc, p.people, p.year, p.place, p.comment, p.who,
+                   'Pendiente', '', before, p.anec, p.title]])
+      .setFontWeight('normal').setBackground(null).setWrap(true).setVerticalAlignment('top');
+    sh.getRange(2, C['Fecha']).setNumberFormat('dd/mm/yyyy HH:mm');
+    sh.getRange(2, C['Miniatura']).setFormula('=IMAGE("' + thumb_(d.id, 300) + '")');
+    sh.getRange(2, C['Estado']).setDataValidation(estadoRule_());
+    sh.setRowHeight(2, 90);
+  } finally { lock.releaseLock(); }
 
-  function setMode(m) {
-    MODE = m;
-    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === m));
-    if (m === 'anec') history.replaceState(null, '', '#anecdotas');
-    else if (/anecdotas/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
-    render();
-  }
+  try { notificar_(known, p); } catch (err) { console.error('Aviso por email: ' + err.message); }
+  return { ok: true };
+}
 
-  function anecCard(p, i) {
-    const meta = [p.year, p.place, p.owner].filter(Boolean).map(esc).join(' · ');
-    return `
-    <article class="anec">
-      <img loading="lazy" src="${esc(p.medium)}" alt="${esc(p.desc || p.title)}" onclick="openLb(${i})">
-      <div class="body">
-        <h3>${esc(p.title)}</h3>
-        ${meta ? `<div class="meta">${meta}</div>` : ''}
-        ${p.desc ? `<div style="margin-top:6px">${esc(p.desc)}</div>` : ''}
-        ${p.anecs.map(anecQuote).join('')}
-        <div class="acts">${likeBtn(p)}<a class="wa" href="${waLink(p)}" target="_blank" rel="noopener">${WA_ICON}Compartir</a></div>
-      </div>
-    </article>`;
-  }
-
-  function anecQuote(a) {
-    const m = String(a).match(/^(.*?)\s+—\s+([^—]+)$/);
-    return `<blockquote>${esc(m ? m[1] : a)}${m ? `<span class="who">— ${esc(m[2])}</span>` : ''}</blockquote>`;
-  }
-
-  function render() {
-    const q = $('q').value.trim().toLowerCase();
-    const s = $('sort').value;
-    $('nAnec').textContent = ALL.filter(hasAnec).length;
-    VIEW = ALL.filter(p => (MODE !== 'anec' || hasAnec(p)) &&
-      (!q || [p.title, p.desc, p.people, p.year, p.place, p.owner, (p.anecs || []).join(' ')].join(' ').toLowerCase().includes(q)));
-    VIEW.sort((a, b) =>
-      s === 'order' ? a.order - b.order :
-      s === 'added' ? b.added - a.added :
-      s === 'likes' ? (b.likes || 0) - (a.likes || 0) || b.added - a.added :
-      s === 'year'  ? yearNum(a) - yearNum(b) || a.order - b.order :
-                      a.title.localeCompare(b.title, 'es'));
-    $('grid').className = MODE === 'anec' ? 'anecs' : 'grid';
-    $('grid').innerHTML = VIEW.map(MODE === 'anec' ? anecCard : card).join('');
-    $('state').style.display = VIEW.length ? 'none' : 'block';
-    $('state').textContent = MODE === 'anec' && !q
-      ? 'Todavía no hay anécdotas. ¿Conoces alguna? Cuéntala debajo de cualquier foto.'
-      : 'No hay fotos que coincidan.';
-  }
-
-  function enviar(ev, id) {
-    ev.preventDefault();
-    const f = ev.target, btn = f.querySelector('button'), msg = f.querySelector('.msg');
-    const data = Object.fromEntries(new FormData(f).entries());
-    data.id = id;
-    if (!['desc','people','year','place','anec','comment'].some(k => (data[k] || '').trim())) {
-      msg.className = 'msg err'; msg.textContent = 'Escribe al menos un dato.'; return;
-    }
-    btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Enviando…';
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
-      .then(r => r.json())
-      .then(r => {
-        if (!r.ok) throw new Error(r.error || 'No se pudo enviar.');
-        f.reset(); btn.disabled = false;
-        msg.className = 'msg ok'; msg.textContent = '¡Gracias! Lo revisaremos y lo añadiremos a la foto.';
-      })
-      .catch(err => { btn.disabled = false; msg.className = 'msg err'; msg.textContent = err.message || 'Error de conexión.'; });
-  }
-
-  function openLb(i) {
-    cur = i; const p = VIEW[i];
-    $('lbImg').src = p.large; $('lbImg').alt = p.desc || p.title;
-    $('lbImg').onclick = () => window.open(p.driveUrl, '_blank', 'noopener');
-    $('lbMeta').innerHTML = `<b>${esc(p.title)}</b>
-      ${p.desc ? '<br>' + esc(p.desc) : ''}
-      ${p.people ? '<br>En la foto: ' + esc(p.people) : ''}
-      ${hasAnec(p) ? `<div class="anec-lb">${p.anecs.map(a => '<p>📖 ' + esc(a) + '</p>').join('')}</div>` : ''}
-      <br>${[p.year, p.place, p.owner ? 'Autor: ' + p.owner : '', p.license].filter(Boolean).map(esc).join(' · ')}
-      · <a href="${esc(p.driveUrl)}" target="_blank" rel="noopener">Ver foto grande</a>
-      <div class="acts">${likeBtn(p)}<a class="wa" href="${waLink(p)}" target="_blank" rel="noopener">${WA_ICON}Compartir por WhatsApp</a></div>
-      <br><small>${i + 1} / ${VIEW.length}</small>`;
-    history.replaceState(null, '', '#foto=' + p.id);
-    $('lb').classList.add('open');
-  }
-  function closeLb() { $('lb').classList.remove('open'); history.replaceState(null, '', location.pathname + location.search); }
-  function step(d) { if (VIEW.length) openLb((cur + d + VIEW.length) % VIEW.length); }
-
-  document.addEventListener('keydown', e => {
-    if (!$('lb').classList.contains('open')) return;
-    if (e.key === 'Escape') closeLb();
-    if (e.key === 'ArrowRight') step(1);
-    if (e.key === 'ArrowLeft') step(-1);
+/** Email de aviso por cada propuesta. Un fallo aquí nunca bloquea la propuesta. */
+function notificar_(foto, p) {
+  const sheetUrl = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID')).getUrl();
+  const e = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fila = (k, v) => v ? `<tr><td style="color:#7a7066;padding:3px 12px 3px 0;vertical-align:top">${k}</td><td>${e(v)}</td></tr>` : '';
+  const html = `
+    <div style="font-family:system-ui,Arial,sans-serif;font-size:14px;color:#2b2620">
+      <p><b>Nueva propuesta</b> para «${e(foto.title)}»${p.who ? ' de <b>' + e(p.who) + '</b>' : ''}:</p>
+      <img src="${thumb_(foto.id, 400)}" style="max-width:400px;border-radius:6px"><br><br>
+      <table style="border-collapse:collapse">
+        ${fila('Título', p.title)}${fila('Descripción', p.desc)}${fila('Personas', p.people)}${fila('Año', p.year)}
+        ${fila('Lugar', p.place)}${fila('Anécdota', p.anec)}${fila('Comentario', p.comment)}
+      </table>
+      <p style="color:#7a7066">Datos actuales: ${e(['desc', 'people', 'year', 'place'].map(k => foto[k]).filter(Boolean).join(' · ') || '—')}</p>
+      <p><a href="${sheetUrl}" style="background:#8a5a2b;color:#fff;padding:8px 14px;border-radius:5px;text-decoration:none">Revisar en la hoja de propuestas</a></p>
+    </div>`;
+  MailApp.sendEmail({
+    to: NOTIFY_EMAIL,
+    subject: 'Campazas fotos · Nueva propuesta: ' + foto.title,
+    htmlBody: html,
+    name: 'Campazas · Fotografías antiguas'
   });
-  $('lb').addEventListener('click', e => { if (e.target.id === 'lb') closeLb(); });
-  $('q').addEventListener('input', render);
-  $('sort').addEventListener('change', render);
+}
 
-  fetch(API + '?api=photos')
-    .then(r => r.json())
-    .then(r => {
-      if (r.error) throw new Error(r.error);
-      ALL = r.photos; $('sub').textContent = `${r.total} fotografías`; render(); openFromHash();
-    })
-    .catch(err => { $('sub').textContent = 'No se pudieron cargar las fotos.'; $('state').textContent = err.message; });
-</script>
-</body>
-</html>
+/** Ejecuta una vez desde el editor para autorizar el envío de correo y comprobar que llega. */
+function probarAviso() {
+  const foto = getPhotos().photos[0];
+  notificar_(foto, { desc: 'Prueba de aviso', people: '', year: '1960', place: '', comment: 'Esto es una prueba', who: 'Carlos' });
+  Logger.log('Enviado a ' + NOTIFY_EMAIL);
+}
+
+/* ===================== HOJA DE PROPUESTAS ===================== */
+
+/** Ejecuta UNA vez: crea la hoja, el desplegable de Estado y el activador de aprobación. */
+function configurarHoja() {
+  const props = PropertiesService.getScriptProperties();
+  let ss;
+  const existing = props.getProperty('SHEET_ID');
+  if (existing) ss = SpreadsheetApp.openById(existing);
+  else {
+    ss = SpreadsheetApp.create('Campazas fotos antiguas · Propuestas');
+    props.setProperty('SHEET_ID', ss.getId());
+  }
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) { sh = ss.getSheets()[0]; sh.setName(SHEET_NAME); }
+
+  sh.getRange(1, 1, 1, COLS.length).setValues([COLS]).setFontWeight('bold').setBackground('#efe7da');
+  sh.setFrozenRows(1);
+  sh.setRowHeights(2, Math.max(sh.getMaxRows() - 1, 1), 90);
+  sh.setColumnWidth(C['Miniatura'], 120);
+  [C['Descripción'], C['Personas'], C['Comentario'], C['Datos anteriores']].forEach(c => sh.setColumnWidth(c, 260));
+  sh.getRange(2, 1, sh.getMaxRows() - 1, COLS.length).setWrap(true).setVerticalAlignment('top');
+
+  sh.getRange(2, C['Estado'], sh.getMaxRows() - 1, 1).setDataValidation(estadoRule_());
+  const estado = sh.getRange(1, C['Estado'], sh.getMaxRows(), 1);   // columna entera
+  const rules = [
+    ['Pendiente', '#fff4cc'], ['Aceptada', '#d9f2d9'], ['Rechazada', '#f6d5d5']
+  ].map(([v, col]) => SpreadsheetApp.newConditionalFormatRule()
+    .whenTextEqualTo(v).setBackground(col).setRanges([estado]).build());
+  sh.setConditionalFormatRules(rules);
+
+  // Activador instalable (necesario para poder escribir en Drive al aprobar)
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'alEditarHoja')
+    .forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('alEditarHoja').forSpreadsheet(ss).onEdit().create();
+
+  ordenarPropuestas();
+  Logger.log('Hoja de propuestas: ' + ss.getUrl());
+}
+
+const estadoRule_ = () => SpreadsheetApp.newDataValidation()
+  .requireValueInList(['Pendiente', 'Aceptada', 'Rechazada'], true).build();
+
+/** Ordena las propuestas existentes de más reciente a más antigua. */
+function ordenarPropuestas() {
+  const sh = sheet_();
+  const last = sh.getLastRow();
+  if (last > 2) sh.getRange(2, 1, last - 1, sh.getLastColumn()).sort({ column: C['Fecha'], ascending: false });
+}
+
+/** Se dispara al editar la hoja. Aplica las propuestas marcadas como Aceptada. */
+function alEditarHoja(e) {
+  const sh = e.range.getSheet();
+  if (sh.getName() !== SHEET_NAME) return;
+  const c0 = e.range.getColumn(), c1 = e.range.getLastColumn();
+  if (C['Estado'] < c0 || C['Estado'] > c1) return;
+
+  for (let r = e.range.getRow(); r <= e.range.getLastRow(); r++) {
+    if (r < 2) continue;
+    const row = sh.getRange(r, 1, 1, COLS.length).getValues()[0];
+    const estado = row[C['Estado'] - 1], revisado = row[C['Revisado'] - 1];
+    if (revisado) continue;                                    // ya procesada
+    if (estado === 'Rechazada') { sh.getRange(r, C['Revisado']).setValue(new Date()); continue; }
+    if (estado !== 'Aceptada') continue;
+
+    try {
+      aplicar_(row[C['Foto ID'] - 1], {
+        desc: row[C['Descripción'] - 1], people: row[C['Personas'] - 1],
+        year: row[C['Año'] - 1], place: row[C['Lugar'] - 1],
+        anec: row[C['Anécdota'] - 1], who: row[C['Aportado por'] - 1],
+        title: row[C['Título'] - 1]
+      });
+      sh.getRange(r, C['Revisado']).setValue(new Date());
+    } catch (err) {
+      sh.getRange(r, C['Revisado']).setValue('ERROR: ' + err.message);
+    }
+  }
+  clearCache_();
+  try { actualizarCatalogo(); } catch (err) { console.error('Catálogo: ' + err.message); }
+}
+
+/** Sobrescribe en la foto los campos que vengan rellenos. Las anécdotas se AÑADEN, no sustituyen. */
+function aplicar_(fileId, upd) {
+  const f = DriveApp.getFileById(fileId);
+  const m = parseDesc_(f.getDescription(), f.getName());
+  ['title', 'desc', 'people', 'year', 'place'].forEach(k => { const v = String(upd[k] || '').trim(); if (v) m[k] = v; });
+  const anec = String(upd.anec || '').replace(/[\r\n]+/g, ' ').trim();
+  const who = String(upd.who || '').trim();
+  if (anec) {
+    const line = who ? anec + ' — ' + who : anec;
+    if (m.anecs.indexOf(line) < 0) m.anecs.push(line);
+  }
+  const text = buildDesc_(m);
+  if (text.length > 4000) throw new Error('La descripción supera el límite de Drive (4.000 caracteres). Acorta alguna anécdota.');
+  f.setDescription(text);
+}
+
+/** Por si el activador falla alguna vez: aplica todas las Aceptadas sin revisar. */
+function aplicarPendientes() {
+  const sh = sheet_();
+  const last = sh.getLastRow();
+  if (last < 2) return;
+  alEditarHoja({ range: sh.getRange(2, C['Estado'], last - 1, 1) });
+}
+
+/* ======================== ME GUSTA ======================== */
+
+/** Suma (+1) o resta (-1) un "me gusta". El navegador recuerda si ya lo dio. */
+function meGusta(id, delta) {
+  delta = Number(delta) === -1 ? -1 : 1;
+  if (!getPhotosBase_().photos.some(p => p.id === id)) throw new Error('Foto no encontrada.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const n = Math.max(0, (+props.getProperty('like_' + id) || 0) + delta);
+    props.setProperty('like_' + id, String(n));
+    return { ok: true, likes: n };
+  } finally { lock.releaseLock(); }
+}
+
+function getLikes_() {
+  const all = PropertiesService.getScriptProperties().getProperties();
+  const out = {};
+  Object.keys(all).forEach(k => { if (k.indexOf('like_') === 0) out[k.slice(5)] = +all[k] || 0; });
+  return out;
+}
+
+/* ================ CATÁLOGO (hoja en la carpeta) ================ */
+
+const CAT_NAME = 'Catálogo de fotos';
+const CAT_COLS = ['Miniatura', 'Archivo', 'Título', 'Descripción', 'Personas', 'Año', 'Lugar', 'Anécdotas',
+                  'Autor', 'Licencia', 'Me gusta', 'Subida', 'Ver en Drive', 'Origen', 'ID'];
+
+/** Ejecuta UNA vez: crea la hoja "Catálogo de fotos" en la carpeta y la programa cada hora. */
+function configurarCatalogo() {
+  catalogo_();
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'actualizarCatalogo')
+    .forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('actualizarCatalogo').timeBased().everyHours(1).create();
+  actualizarCatalogo();
+  Logger.log('Catálogo: ' + catalogo_().getParent().getUrl());
+}
+
+/** Reescribe el catálogo con el estado actual de la carpeta. */
+function actualizarCatalogo() {
+  clearCache_();
+  const photos = getPhotos().photos.slice().sort((a, b) => b.added - a.added);
+  const sh = catalogo_();
+  const rows = photos.map(p => [
+    '=IMAGE("' + thumb_(p.id, 200) + '")', p.name, p.title, p.desc, p.people, p.year, p.place,
+    (p.anecs || []).join('\n\n'), p.owner, p.license, p.likes, new Date(p.added), p.driveUrl, p.sourceUrl, p.id
+  ]);
+
+  sh.clearContents();
+  sh.getRange(1, 1, 1, CAT_COLS.length).setValues([CAT_COLS]).setFontWeight('bold').setBackground('#efe7da');
+  sh.setFrozenRows(1);
+  if (rows.length) {
+    sh.getRange(2, 1, rows.length, CAT_COLS.length).setValues(rows)
+      .setWrap(true).setVerticalAlignment('top');
+    sh.getRange(2, CAT_COLS.indexOf('Subida') + 1, rows.length, 1).setNumberFormat('dd/mm/yyyy');
+    sh.setRowHeights(2, rows.length, 80);
+  }
+  const extra = sh.getMaxRows() - rows.length - 1;
+  if (extra > 0) sh.deleteRows(rows.length + 2, extra);
+  sh.setColumnWidth(1, 110);
+  [3, 4, 5, 8].forEach(c => sh.setColumnWidth(c, 240));
+  sh.getRange(1, 1).setNote('Hoja generada automáticamente (cada hora y al aceptar propuestas). ' +
+    'No edites aquí: los cambios se pierden. Edita la descripción del archivo en Drive o usa las propuestas.');
+}
+
+function catalogo_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('CATALOG_ID');
+  if (id) { try { return SpreadsheetApp.openById(id).getSheets()[0]; } catch (e) {} }
+  const ss = SpreadsheetApp.create(CAT_NAME);
+  DriveApp.getFileById(ss.getId()).moveTo(DriveApp.getFolderById(FOLDER_ID));
+  ss.getSheets()[0].setName('Fotos');
+  props.setProperty('CATALOG_ID', ss.getId());
+  return ss.getSheets()[0];
+}
+
+/* ===================== DESCRIPCIONES ===================== */
+
+function parseDesc_(desc, name) {
+  const out = Object.fromEntries(FIELDS.map(k => [k, '']));
+  out.anecs = [];
+  const byLabel = Object.fromEntries(Object.entries(LABELS).map(([k, l]) => [norm_(l), k]));
+  String(desc || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean).forEach(l => {
+    const m = l.match(/^([^:]{2,15}):\s*(.*)$/);
+    const key = m && byLabel[norm_(m[1])];
+    if (m && norm_(m[1]) === 'anecdota') { if (m[2]) out.anecs.push(m[2]); }
+    else if (key) out[key] = m[2];
+    else if (!out.title) out.title = l;
+    else out.desc = out.desc ? out.desc + ' ' + l : l;
+  });
+  if (!out.title) out.title = name.replace(/^flickr_\d+_\d+_/, '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+  return out;
+}
+
+function buildDesc_(m) {
+  return [m.title]
+    .concat(Object.keys(LABELS).filter(k => m[k]).map(k => LABELS[k] + ': ' + m[k]))
+    .concat((m.anecs || []).map(a => 'Anécdota: ' + a))
+    .filter(Boolean).join('\n');
+}
+
+const norm_ = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+const thumb_ = (id, w) => 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + w;
+
+function sheet_() {
+  const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+  if (!id) throw new Error('Falta ejecutar configurarHoja().');
+  return SpreadsheetApp.openById(id).getSheetByName(SHEET_NAME);
+}
+
+function clearCache_() { CacheService.getScriptCache().remove('photos'); }
+
+/* ===================== IMPORTACIÓN FLICKR ===================== */
+
+/** Copia a la carpeta las fotos de Flickr que aún no estén. No duplica. */
+function importarFlickr() {
+  const folder = DriveApp.getFolderById(FOLDER_ID);
+  const existing = new Set();
+  const it = folder.getFiles();
+  while (it.hasNext()) {
+    const m = it.next().getName().match(/^flickr_\d+_(\d+)_/);
+    if (m) existing.add(m[1]);
+  }
+  const todo = FLICKR.map((p, i) => ({ path: p, idx: i, id: p.split('/')[1] }))
+                     .filter(x => !existing.has(x.id));
+  Logger.log('Ya en Drive: ' + existing.size + ' · pendientes: ' + todo.length);
+
+  const ok = [], fail = [];
+  for (let start = 0; start < todo.length; start += 10) {
+    const batch = todo.slice(start, start + 10);
+    const meta = UrlFetchApp.fetchAll(batch.map(x => ({
+      url: 'https://www.flickr.com/services/oembed/?format=json&maxwidth=2048&url=' +
+           encodeURIComponent('https://www.flickr.com/photos/' + x.path + '/'),
+      muteHttpExceptions: true
+    })));
+    const datas = batch.map((x, i) => meta[i].getResponseCode() === 200 ? JSON.parse(meta[i].getContentText()) : null);
+    const imgs = UrlFetchApp.fetchAll(datas.map(d => ({ url: d ? d.url : 'https://www.flickr.com/', muteHttpExceptions: true })));
+
+    batch.forEach((x, i) => {
+      const d = datas[i], r = imgs[i];
+      if (!d || r.getResponseCode() !== 200 || !/^image\//.test(r.getHeaders()['Content-Type'] || '')) {
+        fail.push(x.path); return;
+      }
+      const safeTitle = (d.title || 'foto').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60);
+      const name = 'flickr_' + String(x.idx + 1).padStart(3, '0') + '_' + x.id + '_' + safeTitle + '.jpg';
+      const file = folder.createFile(r.getBlob().setName(name));
+      file.setDescription(buildDesc_({
+        title: d.title || '', author: d.author_name || '',
+        license: d.license || 'Todos los derechos reservados',
+        source: d.web_page || 'https://www.flickr.com/photos/' + x.path + '/'
+      }));
+      ok.push(name);
+    });
+    Utilities.sleep(500);
+  }
+  clearCache_();
+  Logger.log('Copiadas: ' + ok.length + ' · fallidas: ' + fail.length);
+  fail.forEach(f => Logger.log('Fallo: https://www.flickr.com/photos/' + f + '/'));
+}
+
+function compartirCarpeta() {
+  const folder = DriveApp.getFolderById(FOLDER_ID);
+  folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  const files = folder.getFiles();
+  let n = 0;
+  while (files.hasNext()) { files.next().setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); n++; }
+  Logger.log('Carpeta y ' + n + ' archivos compartidos con enlace (solo lectura).');
+}
+
+function test() {
+  clearCache_();
+  const r = getPhotos();
+  Logger.log('Fotos en la carpeta: ' + r.total);
+  r.photos.slice(0, 5).forEach(p => Logger.log(p.title + ' · ' + (p.desc || '-') + ' · ' + p.medium));
+}
