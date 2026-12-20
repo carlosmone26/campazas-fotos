@@ -93,6 +93,41 @@
   footer { text-align:center; color:var(--muted); font:12px system-ui,sans-serif; padding:0 20px 30px; }
 </style>
 </head>
+<script>
+(function () {
+  var E = 'https://script.google.com/macros/s/AKfycbx_3N9jP37-PuS18OxbQiMCxpGQ2CxDeUiEIR-JRH9U-XsQjRqH0cA6lIB8u4D-dQFH/exec'; // URL /exec del CONTADOR
+  var S = 'campazas-fotos';
+  var TITULO = 'Galería fotos antiguas Campazas';
+
+  if (navigator.webdriver || /bot|crawl|spider|headless/i.test(navigator.userAgent)) return;
+
+  function contar(ruta) {
+    var nueva = 0;
+    try { nueva = sessionStorage.getItem('_cv') ? 0 : 1; sessionStorage.setItem('_cv', '1'); } catch (e) {}
+    var w = window.innerWidth || screen.width, ua = navigator.userAgent;
+    var datos = {
+      s: S, p: ruta || '/', ti: TITULO, r: '',
+      d: w < 768 ? 'móvil' : (w < 1024 ? 'tablet' : 'escritorio'),
+      b: /Edg\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung' : /Chrome\//.test(ua) ? 'Chrome' :
+         /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Otro',
+      l: (navigator.language || '').slice(0, 5), n: nueva
+    };
+    var cuerpo = JSON.stringify(datos);
+    if (navigator.sendBeacon && navigator.sendBeacon(E, cuerpo)) return;
+    new Image().src = E + '?t=1&' + Object.keys(datos).map(function (k) {
+      return k + '=' + encodeURIComponent(datos[k]); }).join('&');
+  }
+
+  // Visita inicial: usa los parámetros de la URL de la galería como "ruta"
+  google.script.url.getLocation(function (loc) {
+    var q = Object.keys(loc.parameter || {}).map(function (k) { return k + '=' + loc.parameter[k]; }).join('&');
+    contar('/' + (q ? '?' + q : ''));
+  });
+
+  // Para contar vistas internas (abrir un álbum o una foto sin recargar la página)
+  window.contarVisita = contar;
+})();
+</script>
 <body>
 <header>
   <h1>Campazas · Fotografías antiguas</h1>
