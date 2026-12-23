@@ -261,15 +261,21 @@
   // Abre la foto indicada en el enlace (#foto=ID)
   function openFromHash() {
     const mh = modoDeHash();
-    if (mh) { if (MODE !== mh) setMode(mh); else render(); return; }
+    if (mh) { if (MODE !== mh) setMode(mh, true); else render(); return; }
     const m = location.hash.match(/foto=([\w-]+)/);
     if (!m) return;
-    if (MODE === 'anec' && !(ALL.find(p => p.id === m[1]) || {}).anecs?.length) setMode('all');
+    if (MODE === 'anec' && !(ALL.find(p => p.id === m[1]) || {}).anecs?.length) setMode('all', true);
     let i = VIEW.findIndex(p => p.id === m[1]);
     if (i < 0) { $('q').value = ''; render(); i = VIEW.findIndex(p => p.id === m[1]); }
     if (i >= 0) openLb(i);
   }
-  window.addEventListener('hashchange', openFromHash);
+  window.addEventListener('popstate', () => {
+    if (/foto=/.test(location.hash)) { openFromHash(); return; }          // "adelante" hacia una foto
+    if ($('lb').classList.contains('open')) { $('lb').classList.remove('open'); LB_PUSH = false; }
+    const mh = modoDeHash() || 'all';
+    if (mh !== MODE) setMode(mh, true);
+    else if (mh === 'foro') render();
+  });
 
   // ---- Me gusta (el navegador recuerda qué fotos has marcado) ----
   let LIKED = new Set();
@@ -356,14 +362,22 @@
     return '';
   }
 
-  function setMode(m) {
+  // desdeHistorial = true cuando el cambio viene de "atrás"/"adelante" o de un enlace al cargar la página:
+  // en ese caso no se añade un paso nuevo al historial.
+  function setMode(m, desdeHistorial) {
     const cambia = MODE !== m;
     MODE = m;
     document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === m));
     if (!(m === 'foro' && /tema=/.test(location.hash))) {
-      if (HASH[m]) { if (location.hash !== HASH[m]) history.replaceState(null, '', HASH[m]); }
-      else if (location.hash && !/foto=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+      let destino = null;
+      if (HASH[m]) { if (location.hash !== HASH[m]) destino = HASH[m]; }
+      else if (location.hash && !/foto=/.test(location.hash)) destino = location.pathname + location.search;
+      if (destino) {
+        if (cambia && !desdeHistorial) history.pushState(null, '', destino);
+        else history.replaceState(null, '', destino);
+      }
     }
+    if (cambia && !desdeHistorial) window.scrollTo({ top: 0 });
     if (cambia && SECCIONES.includes(m) && window.contarVisita)
       contarVisita('/' + HASH[m].slice(1), NOMBRE_SEC[m], 'campazas-fotos · ' + (m === 'info' ? 'informacion' : m));
     const btn = document.querySelector(`.tabs button[data-v="${m}"]`);
@@ -771,7 +785,7 @@
   }
 
   // Enlace directo a una sección (#foro, #fiestas, #informacion…) sin esperar a las fotos
-  { const mh = modoDeHash(); if (mh && mh !== 'anec') setMode(mh); }
+  { const mh = modoDeHash(); if (mh && mh !== 'anec') setMode(mh, true); }
 
   function enviar(ev, id) {
     ev.preventDefault();
@@ -792,8 +806,10 @@
       .catch(err => { btn.disabled = false; msg.className = 'msg err'; msg.textContent = err.message || 'Error de conexión.'; });
   }
 
+  let LB_PUSH = false;   // true si abrir la foto añadió un paso al historial
   function openLb(i) {
     cur = i; const p = VIEW[i];
+    const yaAbierto = $('lb').classList.contains('open');
     $('lbImg').src = p.large; $('lbImg').alt = p.desc || p.title;
     $('lbImg').onclick = () => window.open(p.driveUrl, '_blank', 'noopener');
     $('lbMeta').innerHTML = `<b>${esc(p.title)}</b>
@@ -804,11 +820,17 @@
       · <a href="${esc(p.driveUrl)}" target="_blank" rel="noopener">Ver foto grande</a>
       <div class="acts">${likeBtn(p)}<a class="wa" href="${waLink(p)}" target="_blank" rel="noopener">${WA_ICON}Compartir por WhatsApp</a></div>
       <br><small>${i + 1} / ${VIEW.length}</small>`;
-    history.replaceState(null, '', '#foto=' + p.id);
+    if (!yaAbierto && !/foto=/.test(location.hash)) { history.pushState(null, '', '#foto=' + p.id); LB_PUSH = true; }
+    else history.replaceState(null, '', '#foto=' + p.id);
     $('lb').classList.add('open');
     if (window.contarVisita) contarVisita('/foto/' + p.id, p.title, 'campazas-fotos · fotos');
   }
-  function closeLb() { $('lb').classList.remove('open'); history.replaceState(null, '', location.pathname + location.search); }
+  function closeLb() {
+    if (!$('lb').classList.contains('open')) return;
+    $('lb').classList.remove('open');
+    if (LB_PUSH) { LB_PUSH = false; history.back(); }                    // vuelve al paso anterior
+    else history.replaceState(null, '', HASH[MODE] || location.pathname + location.search);
+  }
   function step(d) { if (VIEW.length) openLb((cur + d + VIEW.length) % VIEW.length); }
 
   document.addEventListener('keydown', e => {
