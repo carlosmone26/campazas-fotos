@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Campazas · Fotografías antiguas</title>
-<meta name="description" content="Archivo colaborativo de fotografías antiguas de Campazas. ¿Reconoces a alguien? Ayúdanos a documentarlas.">
-<meta property="og:title" content="Campazas · Fotografías antiguas">
-<meta property="og:description" content="Archivo colaborativo de fotografías antiguas de Campazas. ¿Reconoces a alguien?">
+<title>CAMPAZAS · Fotografías antiguas, fiestas e información del pueblo</title>
+<meta name="description" content="Campazas entre todos: fotografías antiguas del pueblo, fiestas, información práctica y foro. ¿Reconoces a alguien? Ayúdanos a documentarlas.">
+<meta property="og:title" content="CAMPAZAS">
+<meta property="og:description" content="Fotografías antiguas, fiestas, información práctica y foro del pueblo.">
 <meta property="og:type" content="website">
 <style>
   :root { --bg:#f6f3ee; --ink:#2b2620; --muted:#7a7066; --card:#fff; --accent:#8a5a2b; --line:#e4dccf; }
@@ -20,7 +20,72 @@
   .bar input { flex:1; min-width:200px; }
   main { max-width:1400px; margin:auto; padding:12px 24px 48px; }
   .grid { columns:280px; column-gap:14px; }
-  .tabs { display:flex; gap:6px; margin-top:16px; border-bottom:1px solid var(--line); }
+  .tabs { display:flex; gap:4px; margin-top:14px; border-bottom:1px solid var(--line); overflow-x:auto; scrollbar-width:none; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tabs button { flex:0 0 auto; white-space:nowrap; }
+  .tabs .send { margin:0 0 6px auto; align-self:center; background:var(--accent); color:#fff; border:0; border-radius:18px;
+                padding:8px 16px; font:600 14px system-ui,sans-serif; }
+  .tabs .send.on { box-shadow:0 0 0 3px #e7c08f; color:#fff; border-bottom:0; }
+  #fotosHead { margin-top:14px; }
+  h1 { letter-spacing:4px !important; }
+  /* ---- Fiestas ---- */
+  .fiesta { background:var(--card); border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,.08); padding:20px 22px; margin:0 0 20px; }
+  .fiesta h3 { font:normal 25px Georgia,serif; margin:0; }
+  .fiesta .fechas { color:var(--accent); font-weight:600; margin-top:2px; }
+  .fiesta .pres { margin:10px 0 0; white-space:pre-wrap; }
+  .aviso-fiesta { background:#8a5a2b; color:#fff; border-radius:8px; padding:14px 18px; margin:0 0 18px; font-size:18px; }
+  .aviso-fiesta b { font-size:22px; }
+  .dia { margin-top:18px; }
+  .dia h4 { font:600 16px system-ui,sans-serif; text-transform:uppercase; letter-spacing:.5px; color:var(--muted);
+            margin:0 0 6px; border-bottom:1px solid var(--line); padding-bottom:4px; }
+  .acto { display:grid; grid-template-columns:70px 1fr; gap:10px; padding:8px 0; border-bottom:1px dashed #eee6da; }
+  .acto:last-child { border-bottom:0; }
+  .acto .h { font-weight:700; font-variant-numeric:tabular-nums; }
+  .acto .t { font-weight:600; }
+  .acto .l, .acto .cal { font-size:14.5px; color:var(--muted); }
+  .acto .d { font-size:15.5px; margin-top:2px; white-space:pre-wrap; }
+  .acto .cal a { color:var(--accent); }
+  details.anteriores { margin-top:24px; }
+  details.anteriores > summary { cursor:pointer; font:20px Georgia,serif; color:var(--muted); padding:8px 0; }
+  .link-fotos { display:inline-block; margin:2px 0 22px; color:var(--accent); font-weight:600; cursor:pointer; background:none; border:0; font-size:17px; padding:0; text-decoration:underline; }
+  /* ---- Información práctica ---- */
+  .info-cat { margin:22px 0 0; }
+  .info-cat h3 { font:normal 22px Georgia,serif; margin:0 0 10px; border-bottom:1px solid var(--line); padding-bottom:4px; }
+  .info-items { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
+  .info-item { background:var(--card); border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,.08); padding:14px 16px; }
+  .info-item .n { font-weight:700; font-size:18px; }
+  .info-item .det { white-space:pre-wrap; margin-top:3px; font-size:16px; }
+  .info-item .acc { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+  .tel { display:inline-flex; align-items:center; gap:6px; background:#2e7d32; color:#fff; text-decoration:none; border-radius:7px;
+         padding:9px 14px; font:700 17px system-ui,sans-serif; }
+  .lnk { display:inline-flex; align-items:center; background:#fff; color:var(--accent); border:1.5px solid var(--accent);
+         text-decoration:none; border-radius:7px; padding:7px 12px; font:600 15px system-ui,sans-serif; }
+  .info-pie { margin-top:26px; font-size:15px; color:var(--muted); }
+  .info-pie a { color:var(--accent); }
+  /* Móvil: el menú se reparte en varias líneas (sin deslizar) y "Enviar una foto" va arriba, a lo ancho */
+  @media (max-width:760px) {
+    .tabs { flex-wrap:wrap; overflow:visible; gap:0 2px; }
+    .tabs button { padding:8px 10px; font-size:15.5px; }
+    .tabs .send { order:-1; width:100%; margin:0 0 8px; padding:12px; font-size:16px; border-radius:8px; }
+  }
+  /* ---- Enviar fotos ---- */
+  .foro-form label.file-btn { display:inline-flex; align-items:center; gap:8px; background:#fff; color:var(--accent); border:2px dashed var(--accent);
+              border-radius:8px; padding:14px 18px; font:600 17px system-ui,sans-serif; cursor:pointer; justify-self:start; }
+  .file-btn input { display:none; }
+  .previas { display:flex; flex-wrap:wrap; gap:8px; }
+  .previas img { width:92px; height:92px; object-fit:cover; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,.15); }
+  .chk { display:flex !important; grid-template-columns:none; gap:10px !important; align-items:flex-start; font-weight:normal !important; font-size:15.5px !important; }
+  .chk input { width:22px !important; height:22px; margin-top:2px; flex:0 0 auto; }
+  .nota { font-size:14.5px; color:var(--muted); margin:0; }
+  /* ---- Foro: categorías ---- */
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+  .chips button { background:#fff; border:1.5px solid #d9c9b3; color:var(--ink); border-radius:18px; padding:6px 14px;
+                  font:15px system-ui,sans-serif; cursor:pointer; }
+  .chips button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .chips .n { opacity:.7; margin-left:3px; }
+  .tema .cat { display:inline-block; font:600 12.5px system-ui,sans-serif; color:var(--accent); background:#f6ecdf;
+               border-radius:10px; padding:2px 10px; margin-bottom:6px; }
+  .foro-form select { width:100%; padding:11px 12px; border:1px solid #cfc5b6; border-radius:6px; font:17px system-ui,sans-serif; background:#fff; }
   .tabs button { background:none; border:0; border-bottom:3px solid transparent; padding:9px 14px; cursor:pointer;
                  font:15px Georgia,serif; color:var(--muted); margin-bottom:-1px; }
   .tabs button.on { color:var(--ink); border-bottom-color:var(--accent); }
@@ -41,9 +106,9 @@
   .lb .anec-lb p { margin:6px 0; }
   footer p { margin:6px auto; max-width:760px; }
   /* ---- Foro: letra grande y controles amplios ---- */
-  .foro { max-width:820px; margin:auto; font:17px/1.6 system-ui,sans-serif; }
-  .foro h2 { font:normal 28px Georgia,serif; margin:4px 0 4px; }
-  .foro .intro { color:var(--muted); margin:0 0 16px; }
+  .seccion { max-width:820px; margin:auto; font:17px/1.6 system-ui,sans-serif; }
+  .seccion h2 { font:normal 28px Georgia,serif; margin:4px 0 4px; }
+  .seccion .intro { color:var(--muted); margin:0 0 16px; }
   .foro-form { background:var(--card); border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,.08); padding:18px 20px; display:grid; gap:12px; }
   .foro-form label { display:grid; gap:4px; font-weight:600; font-size:16px; }
   .foro-form label small { font-weight:normal; color:var(--muted); }
@@ -52,14 +117,14 @@
   .foro-form textarea { min-height:120px; resize:vertical; }
   .foro-form input:focus, .foro-form textarea:focus { outline:2px solid var(--accent); outline-offset:1px; }
   .foro-form .hp { position:absolute; left:-9999px; }
-  .foro .btn { justify-self:start; background:var(--accent); color:#fff; border:0; border-radius:7px; padding:12px 22px;
+  .seccion .btn { justify-self:start; background:var(--accent); color:#fff; border:0; border-radius:7px; padding:12px 22px;
                font:600 17px system-ui,sans-serif; cursor:pointer; }
-  .foro .btn:disabled { opacity:.6; cursor:default; }
-  .foro .btn.sec { background:#fff; color:var(--accent); border:1.5px solid var(--accent); padding:9px 18px; font-size:16px; }
-  .foro .msg { font-size:16px; }
-  .foro .msg.ok { color:#2e7d32; } .foro .msg.err { color:#b3261e; }
-  .foro .normas { font-size:14px; color:var(--muted); margin:10px 2px 28px; }
-  .foro h3.lista { font:normal 22px Georgia,serif; margin:0 0 12px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  .seccion .btn:disabled { opacity:.6; cursor:default; }
+  .seccion .btn.sec { background:#fff; color:var(--accent); border:1.5px solid var(--accent); padding:9px 18px; font-size:16px; }
+  .seccion .msg { font-size:16px; }
+  .seccion .msg.ok { color:#2e7d32; } .foro .msg.err { color:#b3261e; }
+  .seccion .normas { font-size:14px; color:var(--muted); margin:10px 2px 28px; }
+  .seccion h3.lista { font:normal 22px Georgia,serif; margin:0 0 12px; border-bottom:1px solid var(--line); padding-bottom:6px; }
   .tema { background:var(--card); border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,.08); padding:18px 20px; margin:0 0 18px; }
   .tema.destacado { outline:3px solid #e7c08f; }
   .tema h4 { font:normal 21px Georgia,serif; margin:0 0 2px; }
@@ -125,7 +190,16 @@
 </head>
 <body>
 <header>
-  <h1>Campazas · Fotografías antiguas</h1>
+  <h1>CAMPAZAS</h1>
+  <nav class="tabs" aria-label="Secciones">
+    <button type="button" data-v="all" class="on" onclick="setMode('all')">Fotografías antiguas</button>
+    <button type="button" data-v="anec" onclick="setMode('anec')">Anécdotas<span class="count" id="nAnec">0</span></button>
+    <button type="button" data-v="fiestas" onclick="setMode('fiestas')">Fiestas</button>
+    <button type="button" data-v="info" onclick="setMode('info')">Información práctica</button>
+    <button type="button" data-v="foro" onclick="setMode('foro')">Foro</button>
+    <button type="button" data-v="enviar" class="send" onclick="setMode('enviar')">📷 Enviar una foto</button>
+  </nav>
+  <div id="fotosHead">
   <div class="sub" id="sub">Cargando fotografías…</div>
   <div class="bar">
     <input id="q" type="search" placeholder="Buscar por personas, año, lugar, descripción…">
@@ -137,17 +211,16 @@
       <option value="title">Título A–Z</option>
     </select>
   </div>
-  <nav class="tabs">
-    <button type="button" data-v="all" class="on" onclick="setMode('all')">Todas las fotos</button>
-    <button type="button" data-v="anec" onclick="setMode('anec')">Anécdotas<span class="count" id="nAnec">0</span></button>
-    <button type="button" data-v="foro" onclick="setMode('foro')">Foro</button>
-  </nav>
+  </div>
 </header>
 
 <main>
   <div class="grid" id="grid"></div>
   <div class="state" id="state">Cargando…</div>
-  <section class="foro" id="foro" hidden></section>
+  <section class="seccion foro" id="foro" hidden></section>
+  <section class="seccion" id="fiestas" hidden></section>
+  <section class="seccion" id="info" hidden></section>
+  <section class="seccion" id="enviar" hidden></section>
 </main>
 
 <div class="lb" id="lb">
@@ -159,7 +232,8 @@
 </div>
 
 <footer>
-  <p>Cada fotografía pertenece a su autor. ¿Reconoces a alguien, sabes el año o tienes una anécdota? Cuéntanoslo debajo de cada foto.</p>
+  <p>Cada fotografía pertenece a su autor. ¿Reconoces a alguien, sabes el año o tienes una anécdota? Cuéntanoslo debajo de cada foto.
+     ¿Tienes fotos antiguas? <a href="#enviar-foto" onclick="event.preventDefault(); setMode('enviar'); window.scrollTo({top:0})">Envíanoslas</a>.</p>
   <p>Si apareces en alguna fotografía, o aparece un familiar tuyo, y prefieres que no se publique, dínoslo y la retiraremos sin ningún problema:
      <a href="mailto:carlosmonedero@gmail.com?subject=Retirar%20foto%20de%20la%20galer%C3%ADa%20de%20Campazas">solicitar la retirada de una foto</a>.</p>
 </footer>
@@ -186,8 +260,8 @@
 
   // Abre la foto indicada en el enlace (#foto=ID)
   function openFromHash() {
-    if (/anecdotas/.test(location.hash)) { setMode('anec'); return; }
-    if (/foro|tema=/.test(location.hash)) { if (MODE !== 'foro') setMode('foro'); return; }
+    const mh = modoDeHash();
+    if (mh) { if (MODE !== mh) setMode(mh); else render(); return; }
     const m = location.hash.match(/foto=([\w-]+)/);
     if (!m) return;
     if (MODE === 'anec' && !(ALL.find(p => p.id === m[1]) || {}).anecs?.length) setMode('all');
@@ -268,13 +342,32 @@
   let MODE = 'all';
   const hasAnec = p => (p.anecs || []).length > 0;
 
+  const SECCIONES = ['foro', 'fiestas', 'info', 'enviar'];
+  const HASH = { anec: '#anecdotas', foro: '#foro', fiestas: '#fiestas', info: '#informacion', enviar: '#enviar-foto' };
+  const NOMBRE_SEC = { foro: 'Foro', fiestas: 'Fiestas', info: 'Información práctica', enviar: 'Enviar una foto' };
+
+  function modoDeHash() {
+    const h = location.hash;
+    if (/tema=|^#foro/.test(h)) return 'foro';
+    if (/^#fiestas/.test(h)) return 'fiestas';
+    if (/^#informacion/.test(h)) return 'info';
+    if (/^#enviar-foto/.test(h)) return 'enviar';
+    if (/^#anecdotas/.test(h)) return 'anec';
+    return '';
+  }
+
   function setMode(m) {
+    const cambia = MODE !== m;
     MODE = m;
     document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === m));
-    if (m === 'anec') history.replaceState(null, '', '#anecdotas');
-    else if (m === 'foro') { if (!/tema=/.test(location.hash)) history.replaceState(null, '', '#foro'); }
-    else if (/anecdotas|foro|tema=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
-    if (m === 'foro' && window.contarVisita) contarVisita('/foro', 'Foro', 'campazas-fotos · foro');
+    if (!(m === 'foro' && /tema=/.test(location.hash))) {
+      if (HASH[m]) { if (location.hash !== HASH[m]) history.replaceState(null, '', HASH[m]); }
+      else if (location.hash && !/foto=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    }
+    if (cambia && SECCIONES.includes(m) && window.contarVisita)
+      contarVisita('/' + HASH[m].slice(1), NOMBRE_SEC[m], 'campazas-fotos · ' + (m === 'info' ? 'informacion' : m));
+    const btn = document.querySelector(`.tabs button[data-v="${m}"]`);
+    if (btn && btn.scrollIntoView) btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     render();
   }
 
@@ -299,11 +392,15 @@
   }
 
   function render() {
-    const enForo = MODE === 'foro';
-    document.querySelector('.bar').style.display = enForo ? 'none' : '';
-    $('grid').style.display = enForo ? 'none' : '';
-    $('foro').hidden = !enForo;
-    if (enForo) { $('state').style.display = 'none'; renderForo(); return; }
+    const enSeccion = SECCIONES.includes(MODE);
+    $('fotosHead').style.display = enSeccion ? 'none' : '';
+    $('grid').style.display = enSeccion ? 'none' : '';
+    SECCIONES.forEach(k => { $(k).hidden = MODE !== k; });
+    if (enSeccion) {
+      $('state').style.display = 'none';
+      ({ foro: renderForo, fiestas: renderFiestas, info: renderInfo, enviar: renderEnviar })[MODE]();
+      return;
+    }
     const q = $('q').value.trim().toLowerCase();
     const s = $('sort').value;
     $('nAnec').textContent = ALL.filter(hasAnec).length;
@@ -338,11 +435,19 @@
       .finally(() => { FORO_CARGANDO = false; if (MODE === 'foro') renderForo(); });
   }
 
+  const FORO_CATS = ['Preguntas', 'Recuerdos', 'Avisos', 'Se vende / Se busca', 'Propuestas para el pueblo'];
+  let FORO_FILTRO = 'Todas';
+  const catDe = t => FORO_CATS.includes(t.categoria) ? t.categoria : FORO_CATS[0];
+
+  function filtrarForo(c) { FORO_FILTRO = c; renderForo(); }
+
   function formForo(tema) {
     const n = esc(miNombre());
+    const catSel = FORO_FILTRO !== 'Todas' ? FORO_FILTRO : FORO_CATS[0];
     return `
       <form class="foro-form${tema ? ' resp-form' : ''}" ${tema ? 'hidden' : ''} onsubmit="enviarForo(event${tema ? `,'${tema}'` : ''})">
         <label><span>Tu nombre <small>(obligatorio)</small></span><input name="nombre" required maxlength="60" value="${n}" autocomplete="name"></label>
+        ${tema ? '' : `<label><span>Tema</span><select name="categoria">${FORO_CATS.map(c => `<option${c === catSel ? ' selected' : ''}>${c}</option>`).join('')}</select></label>`}
         ${tema ? '' : '<label><span>Asunto <small>(opcional)</small></span><input name="asunto" maxlength="120" placeholder="Por ejemplo: ¿Quién sale en la foto de la boda de 1958?"></label>'}
         <label>${tema ? 'Tu respuesta' : 'Tu pregunta o lo que quieras contar'}<textarea name="texto" required maxlength="3000"></textarea></label>
         <input class="hp" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -360,6 +465,7 @@
     const n = t.respuestas.length;
     return `
     <article class="tema" id="tema-${t.id}">
+      <span class="cat">${esc(catDe(t))}</span>
       ${t.asunto ? `<h4>${esc(t.asunto)}</h4>` : ''}
       <div class="quien"><b>${esc(t.nombre)}</b> · ${fecha(t.fecha)}</div>
       <div class="texto">${esc(t.texto)}</div>
@@ -382,7 +488,14 @@
     if (FORO === null && !FORO_ERR) cargarForo();
     const lista = FORO === null
       ? `<p class="intro">${FORO_ERR ? 'No se pudo cargar el foro: ' + esc(FORO_ERR) : 'Cargando conversaciones…'}</p>`
-      : FORO.length ? FORO.map(temaHtml).join('') : '<p class="intro">Todavía no hay mensajes. ¡Sé el primero en escribir!</p>';
+      : !FORO.length ? '<p class="intro">Todavía no hay mensajes. ¡Sé el primero en escribir!</p>'
+      : (() => {
+          const vis = FORO.filter(t => FORO_FILTRO === 'Todas' || catDe(t) === FORO_FILTRO);
+          return vis.length ? vis.map(temaHtml).join('') : '<p class="intro">No hay conversaciones en «' + esc(FORO_FILTRO) + '» todavía.</p>';
+        })();
+    const cuenta = c => FORO ? FORO.filter(t => c === 'Todas' || catDe(t) === c).length : 0;
+    const chips = FORO && FORO.length ? `<div class="chips">${['Todas'].concat(FORO_CATS).map(c =>
+      `<button type="button" class="${c === FORO_FILTRO ? 'on' : ''}" onclick="filtrarForo('${c}')">${c}<span class="n">${cuenta(c)}</span></button>`).join('')}</div>` : '';
     $('foro').innerHTML = `
       <h2>Foro de Campazas</h2>
       <p class="intro">Pregunta, cuenta un recuerdo o comparte información sobre el pueblo y sus fotos. No hace falta registrarse.</p>
@@ -390,8 +503,10 @@
       <p class="normas">Los mensajes son públicos. No escribas teléfonos, direcciones ni datos personales de otras personas.
         Se retirará cualquier mensaje ofensivo${FORO_MODERADO ? '. Los mensajes se publican después de revisarlos' : ''}.</p>
       <h3 class="lista">Conversaciones${FORO && FORO.length ? ` (${FORO.length})` : ''}</h3>
+      ${chips}
       ${lista}`;
     const m = location.hash.match(/tema=(\w+)/);
+    if (m && FORO && FORO_FILTRO !== 'Todas' && !document.getElementById('tema-' + m[1])) { FORO_FILTRO = 'Todas'; return renderForo(); }
     if (m && FORO) {
       const el = document.getElementById('tema-' + m[1]);
       if (el) { el.classList.add('destacado'); setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }
@@ -430,8 +545,233 @@
       .catch(err => { btn.disabled = false; msg.className = 'msg err'; msg.textContent = err.message || 'Error de conexión. Inténtalo de nuevo.'; });
   }
 
-  // Enlace directo al foro (#foro o #tema=ID) sin esperar a las fotos
-  if (/foro|tema=/.test(location.hash)) setMode('foro');
+  // ===================== Carga genérica de secciones =====================
+  const DATOS = { fiestas: null, info: null }, ERRS = {}, CARGANDO = {};
+  function cargarSeccion(api) {
+    if (CARGANDO[api]) return;
+    CARGANDO[api] = true;
+    fetch(API + '?api=' + api + '&t=' + Date.now())
+      .then(r => r.json())
+      .then(r => { if (r.error) throw new Error(r.error); DATOS[api] = r; ERRS[api] = ''; })
+      .catch(err => { ERRS[api] = err.message || 'Error de conexión.'; })
+      .finally(() => { CARGANDO[api] = false; if (MODE === api) render(); });
+  }
+  const cargandoHtml = api => `<p class="intro">${ERRS[api] ? 'No se pudo cargar: ' + esc(ERRS[api]) : 'Cargando…'}</p>`;
+
+  // ============================ FIESTAS ============================
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const aFecha = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const diaLargo = s => cap(aFecha(s).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }));
+
+  function rango(f) {
+    if (!f.desde) return '';
+    const a = aFecha(f.desde), b = aFecha(f.hasta), año = b.getFullYear();
+    const dm = d => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+    if (f.desde === f.hasta) return cap(a.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+    return a.getMonth() === b.getMonth()
+      ? `Del ${a.getDate()} al ${dm(b)} de ${año}` : `Del ${dm(a)} al ${dm(b)} de ${año}`;
+  }
+
+  function gcal(f, a) {
+    const ymd = a.fecha.replace(/-/g, '');
+    const m = a.hora.match(/^(\d{1,2})[:.h](\d{2})/);
+    let dates;
+    if (m) {
+      const ini = aFecha(a.fecha); ini.setHours(+m[1], +m[2]);
+      const fin = new Date(ini.getTime() + 2 * 3600e3);
+      const fmt = d => iso(d).replace(/-/g, '') + 'T' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + '00';
+      dates = fmt(ini) + '/' + fmt(fin);
+    } else {
+      const sig = aFecha(a.fecha); sig.setDate(sig.getDate() + 1);
+      dates = ymd + '/' + iso(sig).replace(/-/g, '');
+    }
+    const q = new URLSearchParams({ action: 'TEMPLATE', text: (a.acto || f.nombre) + ' · ' + f.nombre, dates,
+      details: (a.desc ? a.desc + '\n\n' : '') + SITE_URL + '#fiestas', location: (a.lugar ? a.lugar + ', ' : '') + 'Campazas', ctz: 'Europe/Madrid' });
+    return 'https://calendar.google.com/calendar/render?' + q.toString();
+  }
+
+  function waFiesta(f) {
+    return 'https://wa.me/?text=' + encodeURIComponent(`🎉 ${f.nombre}${f.desde ? ' · ' + rango(f) : ''}\nPrograma completo: ${SITE_URL}#fiestas`);
+  }
+
+  function fiestaHtml(f) {
+    const dias = {};
+    f.actos.forEach(a => (dias[a.fecha] = dias[a.fecha] || []).push(a));
+    const prog = Object.keys(dias).sort().map(d => `
+      <div class="dia"><h4>${diaLargo(d)}</h4>
+        ${dias[d].map(a => `
+          <div class="acto">
+            <div class="h">${esc(a.hora || '')}</div>
+            <div>
+              <div class="t">${esc(a.acto)}</div>
+              ${a.lugar ? `<div class="l">📍 ${esc(a.lugar)}</div>` : ''}
+              ${a.desc ? `<div class="d">${esc(a.desc)}</div>` : ''}
+              <div class="cal"><a href="${gcal(f, a)}" target="_blank" rel="noopener">📅 Añadir a mi calendario</a></div>
+            </div>
+          </div>`).join('')}
+      </div>`).join('');
+    return `
+      <article class="fiesta">
+        <h3>${esc(f.nombre)}</h3>
+        ${f.desde ? `<div class="fechas">${rango(f)}</div>` : ''}
+        ${f.intro.map(t => `<p class="pres">${esc(t)}</p>`).join('')}
+        ${prog}
+        <div class="acts" style="margin-top:16px"><a class="wa" href="${waFiesta(f)}" target="_blank" rel="noopener">${WA_ICON}Compartir el programa</a></div>
+      </article>`;
+  }
+
+  function verFotosDeFiestas() { $('q').value = 'fiesta'; setMode('all'); window.scrollTo({ top: 0 }); }
+
+  function renderFiestas() {
+    if (!DATOS.fiestas && !ERRS.fiestas) cargarSeccion('fiestas');
+    const nFotos = ALL.filter(p => /fiesta/i.test([p.title, p.desc, (p.anecs || []).join(' ')].join(' '))).length;
+    let cuerpo = cargandoHtml('fiestas');
+    if (DATOS.fiestas) {
+      const hoy = iso(new Date());
+      const fs = DATOS.fiestas.fiestas;
+      const prox = fs.filter(f => !f.hasta || f.hasta >= hoy).sort((a, b) => (a.desde || '9999').localeCompare(b.desde || '9999'));
+      const ant = fs.filter(f => f.hasta && f.hasta < hoy).sort((a, b) => b.desde.localeCompare(a.desde));
+      const p = prox.find(f => f.desde);
+      let aviso = '';
+      if (p) {
+        const dias = Math.round((aFecha(p.desde) - aFecha(hoy)) / 864e5);
+        aviso = p.desde <= hoy ? `<div class="aviso-fiesta">🎉 <b>¡Estamos en fiestas!</b> ${esc(p.nombre)}</div>`
+          : `<div class="aviso-fiesta">Faltan <b>${dias} ${dias === 1 ? 'día' : 'días'}</b> para ${esc(p.nombre)}</div>`;
+      }
+      cuerpo = aviso
+        + (prox.length ? prox.map(fiestaHtml).join('') : '<p class="intro">Pronto publicaremos el programa de las próximas fiestas.</p>')
+        + (ant.length ? `<details class="anteriores"><summary>Fiestas anteriores (${ant.length})</summary>${ant.map(fiestaHtml).join('')}</details>` : '');
+    }
+    $('fiestas').innerHTML = `
+      <h2>Fiestas de Campazas</h2>
+      <p class="intro">Programa de las fiestas del pueblo: días, horas y lugares de cada acto.</p>
+      ${nFotos ? `<button type="button" class="link-fotos" onclick="verFotosDeFiestas()">Ver ${nFotos} fotos antiguas de fiestas →</button>` : ''}
+      ${cuerpo}`;
+  }
+
+  // ======================= INFORMACIÓN PRÁCTICA =======================
+  function renderInfo() {
+    if (!DATOS.info && !ERRS.info) cargarSeccion('info');
+    let cuerpo = cargandoHtml('info');
+    if (DATOS.info) {
+      const grupos = {};
+      DATOS.info.items.forEach(it => (grupos[it.cat] = grupos[it.cat] || []).push(it));
+      const cats = Object.keys(grupos);
+      cuerpo = cats.length ? cats.map(c => `
+        <div class="info-cat"><h3>${esc(c)}</h3><div class="info-items">
+          ${grupos[c].map(it => `
+            <div class="info-item">
+              <div class="n">${esc(it.nombre)}</div>
+              ${it.detalle ? `<div class="det">${esc(it.detalle)}</div>` : ''}
+              ${it.tel || it.enlace ? `<div class="acc">
+                ${it.tel ? `<a class="tel" href="tel:${esc(it.tel.replace(/[^\d+]/g, ''))}">📞 ${esc(it.tel)}</a>` : ''}
+                ${/^https?:\/\//.test(it.enlace) ? `<a class="lnk" href="${esc(it.enlace)}" target="_blank" rel="noopener">Más información ↗</a>` : ''}
+              </div>` : ''}
+            </div>`).join('')}
+        </div></div>`).join('') : '<p class="intro">Estamos preparando esta información.</p>';
+      const rev = DATOS.info.revisado ? new Date(DATOS.info.revisado).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+      cuerpo += `<p class="info-pie">${rev ? 'Información revisada el ' + rev + '. ' : ''}¿Falta algo o hay algún dato mal?
+        <a href="#foro" onclick="event.preventDefault(); FORO_FILTRO='Avisos'; setMode('foro')">Avísanos en el foro</a>.</p>`;
+    }
+    $('info').innerHTML = `
+      <h2>Información práctica</h2>
+      <p class="intro">Teléfonos, horarios y servicios útiles para quien vive en Campazas y para quien viene a pasar unos días.</p>
+      ${cuerpo}`;
+  }
+
+  // ========================= ENVIAR UNA FOTO =========================
+  function renderEnviar() {
+    if ($('enviar').dataset.listo) return;      // no borrar lo que ya se haya escrito
+    $('enviar').dataset.listo = '1';
+    $('enviar').innerHTML = `
+      <h2>Enviar una foto</h2>
+      <p class="intro">¿Tienes fotos antiguas de Campazas? Envíalas aquí. Después de revisarlas aparecerán en la galería con tu nombre.
+        Puedes hacer una foto con el móvil a una foto de papel.</p>
+      <form class="foro-form" id="formFoto" onsubmit="enviarFotos(event)">
+        <label><span>Tu nombre <small>(obligatorio)</small></span><input name="nombre" required maxlength="60" value="${esc(miNombre())}" autocomplete="name"></label>
+        <label class="file-btn">📷 Elegir fotos<input type="file" name="fotos" accept="image/*" multiple onchange="previas(this)"></label>
+        <div class="previas" id="previas"></div>
+        <p class="nota">Si son fotos de momentos distintos, mejor envíalas por separado para poder describir cada una.</p>
+        <label><span>Título <small>(opcional)</small></span><input name="title" maxlength="150" placeholder="Por ejemplo: Boda de Juan y María"></label>
+        <label><span>¿Qué se ve? <small>(opcional)</small></span><textarea name="desc" maxlength="800"></textarea></label>
+        <label><span>Año aproximado <small>(opcional)</small></span><input name="year" maxlength="30" placeholder="h. 1965"></label>
+        <label><span>Lugar <small>(opcional)</small></span><input name="place" maxlength="200" placeholder="Plaza, iglesia, bodegas…"></label>
+        <label><span>Personas que aparecen <small>(opcional)</small></span><input name="people" maxlength="800" placeholder="De izquierda a derecha…"></label>
+        <input class="hp" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="chk"><input type="checkbox" name="permiso" required>
+          <span>La foto es mía o de mi familia, o tengo permiso para compartirla.</span></label>
+        <button type="submit" class="btn">Enviar fotos</button>
+        <div class="msg" role="status"></div>
+      </form>`;
+  }
+
+  const MAX_FOTOS = 10;
+  function previas(input) {
+    const cont = $('previas'); cont.innerHTML = '';
+    [...input.files].slice(0, MAX_FOTOS).forEach(f => {
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(f); img.alt = f.name;
+      img.onerror = () => { img.replaceWith(Object.assign(document.createElement('span'), { textContent: '📄 ' + f.name })); };
+      cont.appendChild(img);
+    });
+    if (input.files.length > MAX_FOTOS) cont.insertAdjacentHTML('beforeend', `<p class="nota">Solo se enviarán las ${MAX_FOTOS} primeras.</p>`);
+  }
+
+  // Reduce la foto en el propio móvil/ordenador (máx. 2000 px, JPEG) antes de enviarla
+  async function reducir(file) {
+    let src;
+    try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    catch (e) {
+      src = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = URL.createObjectURL(file); });
+    }
+    const w = src.width, h = src.height, k = Math.min(1, 2000 / Math.max(w, h));
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(src, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.85);
+  }
+
+  async function enviarFotos(ev) {
+    ev.preventDefault();
+    const f = ev.target, btn = f.querySelector('button[type=submit]'), msg = f.querySelector('.msg');
+    const data = Object.fromEntries(new FormData(f).entries());
+    const files = [...f.querySelector('input[type=file]').files].slice(0, MAX_FOTOS);
+    const err = t => { msg.className = 'msg err'; msg.textContent = t; };
+    data.nombre = (data.nombre || '').trim();
+    if (!data.nombre) return err('Escribe tu nombre, por favor.');
+    if (!files.length) return err('Elige al menos una foto.');
+    try { localStorage.setItem('campazas_nombre', data.nombre); } catch (e) {}
+    delete data.fotos; delete data.permiso;
+    btn.disabled = true;
+    let ok = 0; const fallos = [];
+    for (let i = 0; i < files.length; i++) {
+      msg.className = 'msg'; msg.textContent = files.length > 1 ? `Enviando foto ${i + 1} de ${files.length}…` : 'Enviando…';
+      try {
+        let imagen;
+        try { imagen = await reducir(files[i]); }
+        catch (e) { throw new Error('no se ha podido leer (prueba con una foto en formato JPG)'); }
+        const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({}, data, { action: 'foto', imagen })) }).then(r => r.json());
+        if (!r.ok) throw new Error(r.error || 'error al enviar');
+        ok++;
+      } catch (e) { fallos.push(`«${files[i].name}»: ${e.message || 'error de conexión'}`); }
+    }
+    btn.disabled = false;
+    if (ok) {
+      f.querySelector('input[type=file]').value = ''; $('previas').innerHTML = '';
+      ['title', 'desc', 'year', 'place', 'people'].forEach(n => { f.elements[n].value = ''; });
+      f.elements.permiso.checked = false;
+    }
+    msg.className = 'msg ' + (fallos.length ? 'err' : 'ok');
+    msg.innerHTML = (ok ? `¡Gracias! Hemos recibido ${ok === 1 ? 'tu foto' : ok + ' fotos'}. Aparecerá${ok === 1 ? '' : 'n'} en la galería cuando se revise${ok === 1 ? '' : 'n'}.` : '')
+      + (fallos.length ? `<br>No se pudo${fallos.length === 1 ? '' : 'ieron'} enviar: ${fallos.map(esc).join('; ')}` : '');
+  }
+
+  // Enlace directo a una sección (#foro, #fiestas, #informacion…) sin esperar a las fotos
+  { const mh = modoDeHash(); if (mh && mh !== 'anec') setMode(mh); }
 
   function enviar(ev, id) {
     ev.preventDefault();
@@ -485,7 +825,8 @@
     .then(r => r.json())
     .then(r => {
       if (r.error) throw new Error(r.error);
-      ALL = r.photos; $('sub').textContent = `${r.total} fotografías`; render(); openFromHash();
+      ALL = r.photos; $('sub').textContent = `Fotografías antiguas del pueblo · ${r.total} fotos`;
+      $('nAnec').textContent = ALL.filter(hasAnec).length; render(); openFromHash();
     })
     .catch(err => { $('sub').textContent = 'No se pudieron cargar las fotos.'; $('state').textContent = err.message; });
 </script>
